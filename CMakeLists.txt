@@ -23,6 +23,7 @@ include(cmake/raylib.cmake)
 add_subdirectory(external/spdlog)
 add_subdirectory(external/taskflow)
 add_subdirectory(external/argparse)
+add_subdirectory(external/magic_enum)
 
 # raygui
 add_compile_definitions(RAYGUI_IMPLEMENTATION TRUE)
@@ -37,6 +38,7 @@ target_link_libraries(${EXE_NAME} Taskflow)
 target_link_libraries(${EXE_NAME} raylib)
 target_link_libraries(${EXE_NAME} argparse)
 target_link_libraries(${EXE_NAME} raygui)
+target_link_libraries(${EXE_NAME} magic_enum)
 
 if (APPLE)
     include(cmake/macos.cmake)

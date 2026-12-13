@@ -13,9 +13,9 @@
 #include <iostream>
 #include <spdlog/fmt/bundled/core.h>
 #include <spdlog/spdlog.h>
-#include <stb_image_write.h>
 #include <taskflow/taskflow.hpp>
 #include <thread>
+#include <magic_enum/magic_enum.hpp>
 
 struct scene_info {
     hittable_list world;
@@ -29,23 +29,12 @@ struct scene_info {
 };
 
 static bool set_logging_level(const std::string& level) {
-  if (level == "trace") {
-    spdlog::set_level(spdlog::level::trace);
-  } else if (level == "debug") {
-    spdlog::set_level(spdlog::level::debug);
-  } else if (level == "info") {
-    spdlog::set_level(spdlog::level::info);
-  } else if (level == "warn") {
-    spdlog::set_level(spdlog::level::warn);
-  } else if (level == "err") {
-    spdlog::set_level(spdlog::level::err);
-  } else if (level == "critical") {
-    spdlog::set_level(spdlog::level::critical);
-  } else if (level == "off") {
-    spdlog::set_level(spdlog::level::off);
-  } else {
+  auto log_level = magic_enum::enum_cast<spdlog::level::level_enum>(level);
+  if (!log_level.has_value()) {
     return false;
   }
+
+  spdlog::set_level(log_level.value());
   return true;
 }
 
