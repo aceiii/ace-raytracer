@@ -10,9 +10,10 @@
 #include <magic_enum/magic_enum.hpp>
 
 
-static bool set_logging_level(const std::string& level) {
+static bool SetLoggingLevel(const std::string& level) {
   auto log_level = magic_enum::enum_cast<spdlog::level::level_enum>(level);
   if (!log_level.has_value()) {
+    spdlog::warn("Invalid log level: {}", level);
     return false;
   }
 
@@ -33,7 +34,7 @@ int main(int argc, char* argv[]) {
   spdlog::debug("  Num threads: {}", cfg->num_threads);
   spdlog::debug("  Log level: {}", cfg->log_level);
 
-  set_logging_level(cfg->log_level);
+  SetLoggingLevel(cfg->log_level);
 
   spdlog::info("Starting raytracer!");
 
