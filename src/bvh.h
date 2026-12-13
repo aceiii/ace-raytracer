@@ -60,7 +60,7 @@ public:
         return bbox;
     }
 
-    void draw(const draw_options& options) const override;
+    void draw(const DrawOptions& options) const override;
 
 private:
     std::shared_ptr<hittable> left;

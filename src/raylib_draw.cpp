@@ -1,3 +1,5 @@
+#include "draw_options.hpp"
+
 #include "rtweekend.h"
 #include "bvh.h"
 #include "constant_medium.h"
@@ -7,18 +9,17 @@
 #include "ray.h"
 #include "sphere.h"
 #include "vec3.h"
-#include "raylib_window.h"
 
 #include <raylib.h>
 #include <rlgl.h>
 
-void hittable_list::draw(const draw_options& options) const {
+void hittable_list::draw(const DrawOptions& options) const {
     for (const auto& object : objects) {
         object->draw(options);
     }
 }
 
-void bvh_node::draw(const draw_options& options) const {
+void bvh_node::draw(const DrawOptions& options) const {
     left->draw(options);
     right->draw(options);
 
@@ -37,7 +38,7 @@ void bvh_node::draw(const draw_options& options) const {
     }
 }
 
-void quad::draw(const draw_options& options) const {
+void quad::draw(const DrawOptions& options) const {
     auto mat_col = mat->get_colour();
 
     Color col {
@@ -62,7 +63,7 @@ void quad::draw(const draw_options& options) const {
     DrawTriangleStrip3D(points, 4, col);
 }
 
-void sphere::draw(const draw_options& options) const {
+void sphere::draw(const DrawOptions& options) const {
     Vector3 ctr {
         static_cast<float>(center1.x()),
         static_cast<float>(center1.y()),
@@ -105,11 +106,11 @@ void sphere::draw(const draw_options& options) const {
     }
 }
 
-void constant_medium::draw(const draw_options& options) const {
+void constant_medium::draw(const DrawOptions& options) const {
     boundary->draw(options);
 }
 
-void translate::draw(const draw_options& options) const {
+void translate::draw(const DrawOptions& options) const {
     rlPushMatrix();
     rlTranslatef(
         static_cast<float>(offset.x()),
@@ -120,7 +121,7 @@ void translate::draw(const draw_options& options) const {
     rlPopMatrix();
 }
 
-void rotate_y::draw(const draw_options& options) const {
+void rotate_y::draw(const DrawOptions& options) const {
     rlPushMatrix();
     rlRotatef(angle_.degrees, 0, 1, 0);
     object->draw(options);
