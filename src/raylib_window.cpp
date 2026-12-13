@@ -172,7 +172,7 @@ void raylib_window::run(camera& cam, const hittable_list& world, std::shared_ptr
 
     tf::Executor executor(num_threads);
 
-    taskflow.emplace([&world, &cam, bmp](tf::Subflow subflow) {
+    taskflow.emplace([&world, &cam, bmp](tf::Subflow& subflow) {
         cam.lookat = fromRaylibVector3(cam3d.target);
         cam.lookfrom = fromRaylibVector3(cam3d.position);
         cam.vup = fromRaylibVector3(cam3d.up);
