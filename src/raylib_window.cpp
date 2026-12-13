@@ -63,7 +63,7 @@ inline bool update(tf::Executor &executor, camera &cam, const hittable_list& wor
     }
 
     if (!cam.rendering() && enable_move) {
-        UpdateCamera(&cam3d, CAMERA_FIRST_PERSON);
+        UpdateCamera(&cam3d, CAMERA_THIRD_PERSON);
     }
 
     UpdateTexture(renderedTexture, bmp->data);
@@ -214,3 +214,4 @@ void raylib_window::run(camera& cam, const hittable_list& world, std::shared_ptr
     }
     CloseWindow();
 }
+
