@@ -7,7 +7,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(EXE_NAME main)
 
-file(GLOB_RECURSE SOURCE_FILES src/*.cpp src/*.h src/*.hpp)
+file(GLOB_RECURSE SOURCE_FILES src/*.cpp)
 
 set(TF_BUILD_TESTS OFF)
 set(TF_BUILD_EXAMPLES OFF)

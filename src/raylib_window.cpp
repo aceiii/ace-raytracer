@@ -162,6 +162,12 @@ inline void draw(tf::Executor &executor, camera &cam, const hittable_list& world
 
     GuiStatusBar({ 0, screen_height - status_bar_height, screen_width, (float)status_bar_height }, status_text);
 
+    static int selected_idx = 0;
+    static bool active = 0;
+    if (GuiDropdownBox({20, 20, 256, 40}, "Hello world; Foo bar;Blah blah blah", &selected_idx, active)) {
+      active = !active;
+    }
+
     DrawFPS(10, 10);
 
     EndDrawing();
