@@ -122,7 +122,7 @@ void translate::draw(const draw_options& options) const {
 
 void rotate_y::draw(const draw_options& options) const {
     rlPushMatrix();
-    rlRotatef(angle, 0, 1, 0);
+    rlRotatef(angle_.degrees, 0, 1, 0);
     object->draw(options);
     rlPopMatrix();
 }

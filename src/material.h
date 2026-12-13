@@ -8,6 +8,7 @@
 #include "texture.h"
 
 #include <algorithm>
+#include <memory>
 
 class hit_record;
 
@@ -27,8 +28,8 @@ public:
 
 class lambertian : public material {
 public:
-    lambertian(const colour& a) : albedo(make_shared<solid_colour>(a)), col(a) {}
-    lambertian(shared_ptr<texture> a) : albedo(a) {
+    lambertian(const colour& a) : albedo(std::make_shared<solid_colour>(a)), col(a) {}
+    lambertian(std::shared_ptr<texture> a) : albedo(a) {
         // sample colours from texture to generate a single averaged colour
         int samples = 1000;
         point3 p(0, 0, 0);
@@ -56,7 +57,7 @@ public:
     }
 
 private:
-    shared_ptr<texture> albedo;
+    std::shared_ptr<texture> albedo;
     colour col;
 };
 
@@ -122,11 +123,11 @@ private:
 
 class diffuse_light : public material {
 public:
-    diffuse_light(shared_ptr<texture> a) : emit(a) {
+    diffuse_light(std::shared_ptr<texture> a) : emit(a) {
         set_colour();
     }
 
-    diffuse_light(colour c) : emit(make_shared<solid_colour>(c)), col(c) {}
+    diffuse_light(colour c) : emit(std::make_shared<solid_colour>(c)), col(c) {}
 
     bool scatter(const ray& r_in, const hit_record& rec, colour& attenuation, ray& scattered) const override {
         return false;
@@ -141,7 +142,7 @@ public:
     }
 
 private:
-    shared_ptr<texture> emit;
+    std::shared_ptr<texture> emit;
     colour col;
 
     void set_colour() {
@@ -161,8 +162,8 @@ private:
 
 class isotropic : public material {
 public:
-    isotropic(colour c) : albedo(make_shared<solid_colour>(c)), col(c) {}
-    isotropic(shared_ptr<texture> a) : albedo(a) {
+    isotropic(colour c) : albedo(std::make_shared<solid_colour>(c)), col(c) {}
+    isotropic(std::shared_ptr<texture> a) : albedo(a) {
         // sample colours from texture to generate a single averaged colour
         int samples = 1000;
         point3 p(0, 0, 0);
@@ -183,7 +184,7 @@ public:
     }
 
 private:
-    shared_ptr<texture> albedo;
+    std::shared_ptr<texture> albedo;
     colour col;
 };
 

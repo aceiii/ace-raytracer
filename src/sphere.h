@@ -8,10 +8,10 @@
 class sphere : public hittable {
 public:
     // stationary
-    sphere(point3 _center, double _radius, shared_ptr<material> _material);
+    sphere(point3 _center, double _radius, std::shared_ptr<material> _material);
 
     // moving sphere
-    sphere(point3 _center1, point3 _center2, double _radius, shared_ptr<material> _material);
+    sphere(point3 _center1, point3 _center2, double _radius, std::shared_ptr<material> _material);
 
     bool hit(const ray& r, interval ray_t, hit_record& rec) const override;
     aabb bounding_box() const override;
@@ -20,7 +20,7 @@ public:
 private:
     point3 center1;
     double radius;
-    shared_ptr<material> mat;
+    std::shared_ptr<material> mat;
     bool is_moving;
     vec3 center_vec;
     aabb bbox;

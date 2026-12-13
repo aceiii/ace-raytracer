@@ -4,6 +4,7 @@
 #include "ray.h"
 #include "interval.h"
 #include "aabb.h"
+#include "angle.hpp"
 
 #include <memory>
 
@@ -42,7 +43,7 @@ public:
 
 class translate : public hittable {
 public:
-    translate(shared_ptr<hittable> p, const vec3& displacement)
+    translate(std::shared_ptr<hittable> p, const vec3& displacement)
         : object(p), offset(displacement)
     {
         bbox = object->bounding_box() + offset;
@@ -69,21 +70,21 @@ public:
     void draw(const draw_options& options) const override;
 
 private:
-    shared_ptr<hittable> object;
+    std::shared_ptr<hittable> object;
     vec3 offset;
     aabb bbox;
 };
 
 class rotate_y : public hittable {
 public:
-    rotate_y(shared_ptr<hittable> p, double angle) : object(p), angle(angle) {
-        auto radians = degrees_to_radians(angle);
+    rotate_y(std::shared_ptr<hittable> p, Angle angle) : object(p), angle_(angle) {
+        auto radians = angle.ToRadians();
         sin_theta = sin(radians);
         cos_theta = cos(radians);
         bbox = object->bounding_box();
 
-        point3 min(infinity, infinity, infinity);
-        point3 max(-infinity, -infinity, -infinity);
+        point3 min(constants::infinity, constants::infinity, constants::infinity);
+        point3 max(-constants::infinity, -constants::infinity, -constants::infinity);
 
         for (int i = 0; i < 2; i += 1) {
             for (int j = 0; j < 2; j += 1) {
@@ -144,10 +145,10 @@ public:
     void draw(const draw_options& options) const override;
 
 private:
-    shared_ptr<hittable> object;
+    std::shared_ptr<hittable> object;
     double sin_theta;
     double cos_theta;
-    double angle;
+    Angle angle_;
     aabb bbox;
 };
 

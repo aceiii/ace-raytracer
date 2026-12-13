@@ -29,11 +29,11 @@ private:
 
 class checker_texture : public texture {
 public:
-    checker_texture(double _scale, shared_ptr<texture> _even, shared_ptr<texture> _odd)
+    checker_texture(double _scale, std::shared_ptr<texture> _even, std::shared_ptr<texture> _odd)
         : inv_scale(1.0 / _scale), even(_even), odd(_odd) {}
 
     checker_texture(double _scale, colour c1, colour c2)
-        : inv_scale(1.0 / _scale), even(make_shared<solid_colour>(c1)), odd(make_shared<solid_colour>(c2)) {}
+        : inv_scale(1.0 / _scale), even(std::make_shared<solid_colour>(c1)), odd(std::make_shared<solid_colour>(c2)) {}
 
     colour value(double u, double v, const point3& p) const override {
         auto x_int = static_cast<int>(std::floor(inv_scale * p.x()));
@@ -46,8 +46,8 @@ public:
 
 private:
     double inv_scale;
-    shared_ptr<texture> even;
-    shared_ptr<texture> odd;
+    std::shared_ptr<texture> even;
+    std::shared_ptr<texture> odd;
 };
 
 class image_texture : public texture {

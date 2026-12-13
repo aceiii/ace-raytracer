@@ -6,22 +6,8 @@
 #include <limits>
 #include <memory>
 #include <random>
+#include <numbers>
 
-// Usings
-using std::unique_ptr;
-using std::shared_ptr;
-using std::make_shared;
-using std::make_unique;
-using std::sqrt;
-
-// Constants
-const double infinity = std::numeric_limits<double>::infinity();
-const double pi = 3.1415926535897932385;
-
-// Utility functions
-inline double degrees_to_radians(double degrees) {
-    return degrees * pi / 180.0;
-}
 
 static std::random_device _rd;
 static thread_local std::mt19937 _generator(_rd());

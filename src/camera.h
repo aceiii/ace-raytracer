@@ -1,6 +1,7 @@
 #ifndef __CAMERA_H__
 #define __CAMERA_H__
 
+#include "constants.hpp"
 #include "rtweekend.h"
 #include "colour.h"
 #include "hittable.h"
@@ -34,12 +35,12 @@ public:
     int     max_depth = 10;
     colour background;
 
-    double vfov = 90;
+    Angle vfov{90.0};
     point3 lookfrom = point3(0, 0, -1); // center of camera
     point3 lookat = point3(0, 0, 0); // target
     vec3 vup = vec3(0, 1, 0); // camera-relative "up" direction
 
-    double defocus_angle = 0; // variation of angle of rays through each pixel
+    Angle defocus_angle{0.0}; // variation of angle of rays through each pixel
     double focus_dist = 10; // distance from camera lookfrom to perfect focus
 
     void init() {
@@ -145,7 +146,7 @@ private:
 
         // Camera
         // auto focal_length = (lookfrom - lookat).length();
-        auto theta = degrees_to_radians(vfov);
+        auto theta = vfov.ToRadians();
         auto h = tan(theta / 2);
         auto viewport_height = 2 * h * focus_dist;
         auto viewport_width = viewport_height * (static_cast<double>(image_width) / image_height);
@@ -168,7 +169,7 @@ private:
         pixel00_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
 
         // Calculate focus disk basis vectors
-        auto defocus_radius = focus_dist * tan(degrees_to_radians(defocus_angle / 2));
+        auto defocus_radius = focus_dist * tan(defocus_angle.ToRadians() / 2.0);
         defocus_disk_u = u * defocus_radius;
         defocus_disk_v = v * defocus_radius;
 
@@ -186,7 +187,7 @@ private:
         }
 
         // if ray hits nothing, return background colour
-        if (!world.hit(r, interval(0.001, infinity), rec)) {
+        if (!world.hit(r, interval(0.001, constants::infinity), rec)) {
             return background;
         }
 
@@ -210,7 +211,7 @@ private:
         auto pixel_center = pixel00_loc + (i * pixel_delta_u) + (j * pixel_delta_v);
         auto pixel_sample = pixel_center + pixel_sample_square();
 
-        auto ray_origin = defocus_angle <= 0 ? center : defocus_disk_sample();
+        auto ray_origin = defocus_angle.degrees <= 0 ? center : defocus_disk_sample();
         auto ray_direction = pixel_sample - ray_origin;
         auto ray_time = random_double();
 

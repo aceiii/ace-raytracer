@@ -12,7 +12,7 @@ class bvh_node : public hittable {
 public:
     bvh_node(const hittable_list& list) : bvh_node(list.objects, 0, list.objects.size()) {}
 
-    bvh_node(const std::vector<shared_ptr<hittable>>& src_objects, size_t start, size_t end) {
+    bvh_node(const std::vector<std::shared_ptr<hittable>>& src_objects, size_t start, size_t end) {
         spdlog::trace("Creating bvh node for hittalbes: [{}, {}]", start, end);
 
         auto objects = src_objects; // create modifiable array of source objects
@@ -38,8 +38,8 @@ public:
             std::sort(objects.begin() + start, objects.begin() + end, comparator);
 
             auto mid = start + object_span / 2;
-            left = make_shared<bvh_node>(objects, start, mid);
-            right = make_shared<bvh_node>(objects, mid, end);
+            left = std::make_shared<bvh_node>(objects, start, mid);
+            right = std::make_shared<bvh_node>(objects, mid, end);
         }
 
         bbox = aabb(left->bounding_box(), right->bounding_box());
@@ -63,23 +63,23 @@ public:
     void draw(const draw_options& options) const override;
 
 private:
-    shared_ptr<hittable> left;
-    shared_ptr<hittable> right;
+    std::shared_ptr<hittable> left;
+    std::shared_ptr<hittable> right;
     aabb bbox;
 
-    static inline bool box_compare(const shared_ptr<hittable> a, const shared_ptr<hittable> b, int axis_index) {
+    static inline bool box_compare(const std::shared_ptr<hittable> a, const std::shared_ptr<hittable> b, int axis_index) {
         return a->bounding_box().axis(axis_index).min < b->bounding_box().axis(axis_index).min;
     }
 
-    static inline bool box_x_compare(const shared_ptr<hittable> a, const shared_ptr<hittable> b) {
+    static inline bool box_x_compare(const std::shared_ptr<hittable> a, const std::shared_ptr<hittable> b) {
         return box_compare(a, b, 0);
     }
 
-    static inline bool box_y_compare(const shared_ptr<hittable> a, const shared_ptr<hittable> b) {
+    static inline bool box_y_compare(const std::shared_ptr<hittable> a, const std::shared_ptr<hittable> b) {
         return box_compare(a, b, 1);
     }
 
-    static inline bool box_z_compare(const shared_ptr<hittable> a, const shared_ptr<hittable> b) {
+    static inline bool box_z_compare(const std::shared_ptr<hittable> a, const std::shared_ptr<hittable> b) {
         return box_compare(a, b, 2);
     }
 };

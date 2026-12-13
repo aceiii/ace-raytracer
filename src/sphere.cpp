@@ -1,9 +1,13 @@
 #include "sphere.h"
 #include "material.h"
 
+#include <numbers>
 #include <spdlog/fmt/bundled/core.h>
 
-sphere::sphere(point3 _center, double _radius, shared_ptr<material> _material)
+using std::numbers::pi;
+
+
+sphere::sphere(point3 _center, double _radius, std::shared_ptr<material> _material)
     :center1(_center), radius(_radius), mat(_material)
 {
     auto rvec = vec3(radius, radius, radius);
@@ -13,7 +17,7 @@ sphere::sphere(point3 _center, double _radius, shared_ptr<material> _material)
     spdlog::trace("Creating bounding box from ({:0.2f},{:0.2f},{:0.2f}) to ({:0.2f},{:0.2f},{:0.2f})", bbox.x.min, bbox.y.min, bbox.z.min, bbox.x.max, bbox.y.max, bbox.z.max);
 }
 
-sphere::sphere(point3 _center1, point3 _center2, double _radius, shared_ptr<material> _material)
+sphere::sphere(point3 _center1, point3 _center2, double _radius, std::shared_ptr<material> _material)
     : center1(_center1), radius(_radius), mat(_material), is_moving(true)
 {
     auto rvec = vec3(radius, radius, radius);
