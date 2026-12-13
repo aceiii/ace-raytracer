@@ -1,21 +1,21 @@
-#include "rtweekend.h"
+#include "args.hpp"
+#include "bvh.h"
 #include "camera.h"
+#include "constant_medium.h"
 #include "hittable_list.h"
 #include "material.h"
-#include "sphere.h"
-#include "bvh.h"
-#include "texture.h"
 #include "quad.h"
-#include "constant_medium.h"
 #include "raylib_window.h"
+#include "rtweekend.h"
+#include "sphere.h"
+#include "texture.h"
 
 #include <iostream>
-#include <thread>
-#include <spdlog/spdlog.h>
 #include <spdlog/fmt/bundled/core.h>
+#include <spdlog/spdlog.h>
 #include <stb_image_write.h>
 #include <taskflow/taskflow.hpp>
-#include <argparse/argparse.hpp>
+#include <thread>
 
 struct scene_info {
     hittable_list world;
@@ -29,24 +29,24 @@ struct scene_info {
 };
 
 static bool set_logging_level(const std::string& level) {
-    if (level == "trace") {
-        spdlog::set_level(spdlog::level::trace);
-    } else if (level == "debug") {
-        spdlog::set_level(spdlog::level::debug);
-    } else if (level == "info") {
-        spdlog::set_level(spdlog::level::info);
-    } else if (level == "warn") {
-        spdlog::set_level(spdlog::level::warn);
-    } else if (level == "err") {
-        spdlog::set_level(spdlog::level::err);
-    } else if (level == "critical") {
-        spdlog::set_level(spdlog::level::critical);
-    } else if (level == "off") {
-        spdlog::set_level(spdlog::level::off);
-    } else {
-        return false;
-    }
-    return true;
+  if (level == "trace") {
+    spdlog::set_level(spdlog::level::trace);
+  } else if (level == "debug") {
+    spdlog::set_level(spdlog::level::debug);
+  } else if (level == "info") {
+    spdlog::set_level(spdlog::level::info);
+  } else if (level == "warn") {
+    spdlog::set_level(spdlog::level::warn);
+  } else if (level == "err") {
+    spdlog::set_level(spdlog::level::err);
+  } else if (level == "critical") {
+    spdlog::set_level(spdlog::level::critical);
+  } else if (level == "off") {
+    spdlog::set_level(spdlog::level::off);
+  } else {
+    return false;
+  }
+  return true;
 }
 
 scene_info random_spheres() {
@@ -367,70 +367,48 @@ scene_info get_scene(int n) {
 }
 
 int main(int argc, char* argv[]) {
-    spdlog::set_level(spdlog::level::info);
+  spdlog::set_level(spdlog::level::trace);
 
-    argparse::ArgumentParser program("ace-raytracer", "0.0.1");
+  auto cfg = args::Parse(argc, argv);
+  if (!cfg.has_value()) {
+    std::cerr << cfg.error();
+    return 1;
+  }
 
-    int default_thread_count = std::thread::hardware_concurrency();
-    program.add_argument("-t", "--threads")
-        .help("display the square of a given number")
-        .default_value(default_thread_count)
-        .nargs(1)
-        .scan<'i', int>();
+  spdlog::debug("Args:");
+  spdlog::debug("  Num threads: {}", cfg->num_threads);
+  spdlog::debug("  Log level: {}", cfg->log_level);
 
-    program.add_argument("--log-level")
-        .help("Set the verbosity for logging")
-        .default_value(std::string("info"))
-        // .choices("trace", "debug", "info", "warn", "err", "critical", "off")
-        .nargs(1);
+  set_logging_level(cfg->log_level);
 
-    try {
-        program.parse_args(argc, argv);
-    } catch(const std::exception& err) {
-        std::cerr << err.what() << std::endl;
-        std::cerr << program;
-        return 1;
-    }
+  spdlog::info("Starting raytracer!");
 
-    const std::string level = program.get("--log-level");
-    if (!set_logging_level(level)) {
-        std::cerr << fmt::format("Invalid argument \"{}\" - allowed options: {{trace, debug, info, warn, err, critical, off}}", level) << std::endl;
-        std::cerr << program;
-        return 1;
-    }
+  auto scene = get_scene(1);
+  auto world = hittable_list(make_shared<bvh_node>(scene.world));
 
-    spdlog::debug("Args:");
-    spdlog::debug("  Num threads: {}", program.get<int>("--threads"));
-    spdlog::debug("  Log level: {}", program.get("--log-level"));
+  camera cam;
+  cam.aspect_ratio = 16.0 / 9.0;
+  cam.image_width = 1024;
+  cam.samples_per_pixel = 20;
+  cam.max_depth = 5;
+  cam.vfov = scene.vfov;
+  cam.lookfrom = scene.lookfrom;
+  cam.lookat = scene.lookat;
+  cam.vup = scene.vup;
+  cam.defocus_angle = scene.defocus_angle;
+  cam.focus_dist = scene.focus_dist;
+  cam.background = scene.background;
+  cam.init();
 
-    spdlog::info("Starting raytracer!");
+  auto dims = cam.get_image_dimensions();
+  auto bmp = std::make_shared<bitmap>(dims.width, dims.height);
 
-    auto scene = get_scene(1);
-    auto world = hittable_list(make_shared<bvh_node>(scene.world));
+  raylib_window rw;
+  rw.num_threads = cfg->num_threads;
+  rw.log_level = cfg->log_level;
+  rw.run(cam, world, bmp);
 
-    camera cam;
-    cam.aspect_ratio = 16.0 / 9.0;
-    cam.image_width = 1024;
-    cam.samples_per_pixel = 20;
-    cam.max_depth = 5;
-    cam.vfov = scene.vfov;
-    cam.lookfrom = scene.lookfrom;
-    cam.lookat = scene.lookat;
-    cam.vup = scene.vup;
-    cam.defocus_angle = scene.defocus_angle;
-    cam.focus_dist = scene.focus_dist;
-    cam.background = scene.background;
-    cam.init();
+  spdlog::info("Done!");
 
-    auto dims = cam.get_image_dimensions();
-    auto bmp = std::make_shared<bitmap>(dims.width, dims.height);
-
-    raylib_window rw;
-    rw.num_threads = program.get<int>("--threads");
-    rw.log_level = program.get("--log-level");
-    rw.run(cam, world, bmp);
-
-    spdlog::info("Done!");
-
-    return 0;
+  return 0;
 }
