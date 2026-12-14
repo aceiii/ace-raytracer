@@ -1,6 +1,7 @@
 #include "application.hpp"
 #include "draw_options.hpp"
 #include "scenes.hpp"
+#include "utils.hpp"
 
 #include "bitmap.h"
 #include "bvh.h"
@@ -32,26 +33,6 @@ namespace {
   bool enable_debug = false;
 }
 
-inline Vector3 toRaylibVector3(const vec3& vec) {
-  return Vector3 {
-    static_cast<float>(vec.x()),
-    static_cast<float>(vec.y()),
-    static_cast<float>(vec.z())
-  };
-}
-
-inline vec3 fromRaylibVector3(const Vector3& vec) {
-  return vec3 {
-    static_cast<double>(vec.x),
-    static_cast<double>(vec.y),
-    static_cast<double>(vec.z)
-  };
-}
-
-inline Color toRaylibColor(const pixel& px) {
-  return Color{ px.r, px.g, px.b, px.a };
-}
-
 static void SetRaylibTraceLogLevel(const std::string& level) {
   if (level == "trace") {
     SetTraceLogLevel(LOG_TRACE);
@@ -70,206 +51,72 @@ static void SetRaylibTraceLogLevel(const std::string& level) {
   }
 }
 
-class ApplicationInternal {
-public:
-  int num_threads = std::thread::hardware_concurrency();
-  std::string log_level = "info";
-
-  void Run(camera& cam, const hittable_list& world, std::shared_ptr<bitmap> bmp) {
-    SetRaylibTraceLogLevel(log_level);
-
-    tf::Executor executor(num_threads);
-
-    taskflow.emplace([&world, &cam, bmp](tf::Subflow& subflow) {
-      cam.lookat = fromRaylibVector3(cam3d.target);
-      cam.lookfrom = fromRaylibVector3(cam3d.position);
-      cam.vup = fromRaylibVector3(cam3d.up);
-      cam.vfov = cam3d.fovy;
-      cam.samples_per_pixel = (int)samples;
-      cam.max_depth = (int)max_depth;
-      cam.init();
-      cam.render(world, subflow, bmp);
-    });
-
-    dimensions dims = cam.get_image_dimensions();
-    InitWindow(dims.width, dims.height, "Ace Raytracer!");
-    SetExitKey(KEY_ESCAPE);
-
-    Image imgBlank = GenImageColor(dims.width, dims.height, BLANK);
-    renderedTexture = LoadTextureFromImage(imgBlank);
-
-    cam3d.fovy = cam.vfov;
-    cam3d.position = toRaylibVector3(cam.lookfrom);
-    cam3d.target = toRaylibVector3(cam.lookat);
-    cam3d.up = toRaylibVector3(cam.vup);
-    cam3d.projection = CAMERA_PERSPECTIVE;
-
-    samples = cam.samples_per_pixel;
-    max_depth = cam.max_depth;
-
-    SetTargetFPS(60);
-
-    while (!WindowShouldClose()) {
-      if (update(executor, cam, world, bmp)) {
-        break;
-      }
-      draw(executor, cam, world, bmp);
-    }
-
-    cam.cancel();
-    if (future.valid()) {
-      future.wait();
-    }
-    CloseWindow();
-  }
-
-  inline bool update(tf::Executor &executor, camera &cam, const hittable_list& world, std::shared_ptr<bitmap> bmp) {
-    if (IsKeyPressed(KEY_SPACE)) {
-      show_panel = !show_panel;
-      enable_move = !show_panel && !cam.rendering();
-    }
-
-    if (!cam.rendering() && enable_move) {
-      UpdateCamera(&cam3d, CAMERA_THIRD_PERSON);
-    }
-
-    UpdateTexture(renderedTexture, bmp->data);
-
-    return false;
-  }
-
-  inline void draw(tf::Executor &executor, camera &cam, const hittable_list& world, std::shared_ptr<bitmap> bmp) {
-    auto restart_render = [&, bmp]() {
-      bmp->clear();
-      cam.cancel();
-      if (future.valid()) {
-        future.wait();
-      }
-      future = executor.run(taskflow);
-    };
-
-    float screen_width = GetScreenWidth();
-    float screen_height = GetScreenHeight();
-
-    BeginDrawing();
-    ClearBackground(BLACK);
-
-    BeginMode3D(cam3d);
-
-    DrawOptions options = {
-        enable_debug,
-    };
-    world.draw(options);
-    EndMode3D();
-
-    DrawTexture(renderedTexture, 0, 0, WHITE);
-
-    auto status_text = "Idle";
-    auto button_text = "Render";
-    if (cam.rendering() && !cam.complete()) {
-        status_text = "Rendering...";
-        button_text = "Cancel Rendering";
-    } else if (cam.complete()) {
-        status_text = "Done";
-    }
-
-    int margin = 10;
-    int status_bar_height = 20;
-    int panel_width = 280;
-    int panel_x = screen_width - panel_width - margin;
-    int panel_y = margin;
-    int panel_height = screen_height - margin -margin - status_bar_height;
-    int padding = 16;
-
-    if (show_panel) {
-      DrawRectangle(panel_x, panel_y, panel_width, panel_height , Fade(RAYWHITE, 0.8));
-      BeginScissorMode(panel_x, panel_y, panel_width, panel_height);
-
-      int item_x = panel_x + padding;
-      int item_y = panel_y + padding;
-      int max_item_width = panel_width - padding - padding;
-
-      if (cam.rendering() && !cam.complete()) {
-        GuiLock();
-        GuiSetState(STATE_DISABLED);
-      }
-
-      GuiCheckBox(Rectangle{ static_cast<float>(item_x), static_cast<float>(item_y), 16, 16 }, "Enable Debug Drawing", &enable_debug);
-      item_y += 20 + 16;
-
-      DrawText(TextFormat("Samples: %d", (int)samples), item_x, item_y, 10, BLACK);
-      item_y += 10 + 8;
-      GuiSlider({ (float)item_x + 16, (float)item_y, (float)max_item_width - 32, 20 }, "1", "10000", (float*)&samples, 1, 10000);
-      item_y += 20 + 16;
-      DrawText(TextFormat("Max Depth: %d", (int)max_depth), item_x, item_y, 10, BLACK);
-      item_y += 10 + 8;
-      GuiSlider({ (float)item_x + 16, (float)item_y, (float)max_item_width - 32, 20 }, "1", "80", (float*)&max_depth, 1, 80);
-
-      GuiSetState(STATE_NORMAL);
-      GuiUnlock();
-
-      if (GuiButton({ (float)panel_x + padding, (float)panel_height - 32, (float)panel_width - 32, 32 }, button_text)) {
-        spdlog::trace("Render clicked!");
-
-        if (cam.rendering() && !cam.complete()) {
-          cam.cancel();
-        } else {
-          restart_render();
-        }
-      }
-
-      EndScissorMode();
-    }
-
-    if (GuiButton({ (float)panel_x + panel_width - 20 - 4, (float)panel_y + 4, 20, 20 }, show_panel ? "X" : "O")) {
-      spdlog::trace("Panel Close Clicked");
-      show_panel = !show_panel;
-      enable_move = !show_panel && !cam.rendering();
-    }
-
-    GuiStatusBar({ 0, screen_height - status_bar_height, screen_width, (float)status_bar_height }, status_text);
-
-    static int selected_idx = 0;
-    static bool active = 0;
-    if (GuiDropdownBox({20, 20, 256, 40}, "Hello world; Foo bar;Blah blah blah", &selected_idx, active)) {
-      active = !active;
-    }
-
-    DrawFPS(10, 10);
-
-    EndDrawing();
-  }
-
-};
-
-
 int Application::Run(args::Config config) {
   config_ = std::move(config);
 
   auto scene = scene::GetAvailableScenes()[0].build();
-  auto world = hittable_list(std::make_shared<bvh_node>(scene.world));
+  world_ = std::make_unique<hittable_list>(std::make_shared<bvh_node>(scene.world));
 
-  camera cam;
-  cam.aspect_ratio = 16.0 / 9.0;
-  cam.image_width = 1024;
-  cam.samples_per_pixel = 20;
-  cam.max_depth = 5;
-  cam.vfov = scene.vfov;
-  cam.lookfrom = scene.lookfrom;
-  cam.lookat = scene.lookat;
-  cam.vup = scene.vup;
-  cam.defocus_angle = scene.defocus_angle;
-  cam.focus_dist = scene.focus_dist;
-  cam.background = scene.background;
-  cam.init();
+  camera_ = std::make_unique<camera>();
+  camera_->aspect_ratio = 16.0 / 9.0;
+  camera_->image_width = 1024;
+  camera_->samples_per_pixel = 20;
+  camera_->max_depth = 5;
+  camera_->vfov = scene.vfov;
+  camera_->lookfrom = scene.lookfrom;
+  camera_->lookat = scene.lookat;
+  camera_->vup = scene.vup;
+  camera_->defocus_angle = scene.defocus_angle;
+  camera_->focus_dist = scene.focus_dist;
+  camera_->background = scene.background;
+  camera_->init();
 
-  auto dims = cam.get_image_dimensions();
-  auto bmp = std::make_shared<bitmap>(dims.width, dims.height);
+  auto dims = camera_->get_image_dimensions();
+  bmp_ = std::make_shared<bitmap>(dims.width, dims.height);
 
-  ApplicationInternal internal;
-  internal.num_threads = config_.num_threads;
-  internal.log_level = config_.log_level;
-  internal.Run(cam, world, bmp);
+  executor_ = std::make_unique<tf::Executor>(config_.num_threads);
+
+  taskflow.emplace([this](tf::Subflow& subflow) {
+    camera_->lookat = utils::FromVector3(cam3d.target);
+    camera_->lookfrom = utils::FromVector3(cam3d.position);
+    camera_->vup = utils::FromVector3(cam3d.up);
+    camera_->vfov = cam3d.fovy;
+    camera_->samples_per_pixel = (int)samples;
+    camera_->max_depth = (int)max_depth;
+    camera_->init();
+    camera_->render(*world_, subflow, bmp_);
+  });
+
+  SetRaylibTraceLogLevel(config_.log_level);
+
+  InitWindow(dims.width, dims.height, "Ace Raytracer!");
+  SetExitKey(KEY_ESCAPE);
+
+  Image imgBlank = GenImageColor(dims.width, dims.height, BLANK);
+  renderedTexture = LoadTextureFromImage(imgBlank);
+
+  cam3d.fovy = camera_->vfov;
+  cam3d.position = utils::ToVector3(camera_->lookfrom);
+  cam3d.target = utils::ToVector3(camera_->lookat);
+  cam3d.up = utils::ToVector3(camera_->vup);
+  cam3d.projection = CAMERA_PERSPECTIVE;
+
+  samples = camera_->samples_per_pixel;
+  max_depth = camera_->max_depth;
+
+  SetTargetFPS(60);
+
+  while (!WindowShouldClose()) {
+    float dt = GetFrameTime();
+    Update(dt);
+    Render();
+  }
+
+  camera_->cancel();
+  if (future.valid()) {
+    future.wait();
+  }
+  CloseWindow();
 
   return 0;
 }
@@ -279,7 +126,116 @@ bool Application::Initialize() {
 }
 
 void Application::Update(float dt) {
+  if (IsKeyPressed(KEY_SPACE)) {
+    show_panel = !show_panel;
+    enable_move = !show_panel && !camera_->rendering();
+  }
+
+  if (!camera_->rendering() && enable_move) {
+    UpdateCamera(&cam3d, CAMERA_THIRD_PERSON);
+  }
+
+  UpdateTexture(renderedTexture, bmp_->data);
 }
 
 void Application::Render() {
+  auto restart_render = [&, this]() {
+    bmp_->clear();
+    camera_->cancel();
+    if (future.valid()) {
+      future.wait();
+    }
+    future = executor_->run(taskflow);
+  };
+
+  float screen_width = GetScreenWidth();
+  float screen_height = GetScreenHeight();
+
+  BeginDrawing();
+  ClearBackground(BLACK);
+
+  BeginMode3D(cam3d);
+
+  DrawOptions options = {
+      enable_debug,
+  };
+  world_->draw(options);
+  EndMode3D();
+
+  DrawTexture(renderedTexture, 0, 0, WHITE);
+
+  auto status_text = "Idle";
+  auto button_text = "Render";
+  if (camera_->rendering() && !camera_->complete()) {
+      status_text = "Rendering...";
+      button_text = "Cancel Rendering";
+  } else if (camera_->complete()) {
+      status_text = "Done";
+  }
+
+  int margin = 10;
+  int status_bar_height = 20;
+  int panel_width = 280;
+  int panel_x = screen_width - panel_width - margin;
+  int panel_y = margin;
+  int panel_height = screen_height - margin -margin - status_bar_height;
+  int padding = 16;
+
+  if (show_panel) {
+    DrawRectangle(panel_x, panel_y, panel_width, panel_height , Fade(RAYWHITE, 0.8));
+    BeginScissorMode(panel_x, panel_y, panel_width, panel_height);
+
+    int item_x = panel_x + padding;
+    int item_y = panel_y + padding;
+    int max_item_width = panel_width - padding - padding;
+
+    if (camera_->rendering() && !camera_->complete()) {
+      GuiLock();
+      GuiSetState(STATE_DISABLED);
+    }
+
+    GuiCheckBox(Rectangle{ static_cast<float>(item_x), static_cast<float>(item_y), 16, 16 }, "Enable Debug Drawing", &enable_debug);
+    item_y += 20 + 16;
+
+    DrawText(TextFormat("Samples: %d", (int)samples), item_x, item_y, 10, BLACK);
+    item_y += 10 + 8;
+    GuiSlider({ (float)item_x + 16, (float)item_y, (float)max_item_width - 32, 20 }, "1", "10000", (float*)&samples, 1, 10000);
+    item_y += 20 + 16;
+    DrawText(TextFormat("Max Depth: %d", (int)max_depth), item_x, item_y, 10, BLACK);
+    item_y += 10 + 8;
+    GuiSlider({ (float)item_x + 16, (float)item_y, (float)max_item_width - 32, 20 }, "1", "80", (float*)&max_depth, 1, 80);
+
+    GuiSetState(STATE_NORMAL);
+    GuiUnlock();
+
+    if (GuiButton({ (float)panel_x + padding, (float)panel_height - 32, (float)panel_width - 32, 32 }, button_text)) {
+      spdlog::trace("Render clicked!");
+
+      if (camera_->rendering() && !camera_->complete()) {
+        camera_->cancel();
+      } else {
+        restart_render();
+      }
+    }
+
+    EndScissorMode();
+  }
+
+  if (GuiButton({ (float)panel_x + panel_width - 20 - 4, (float)panel_y + 4, 20, 20 }, show_panel ? "X" : "O")) {
+    spdlog::trace("Panel Close Clicked");
+    show_panel = !show_panel;
+    enable_move = !show_panel && !camera_->rendering();
+  }
+
+  GuiStatusBar({ 0, screen_height - status_bar_height, screen_width, (float)status_bar_height }, status_text);
+
+  static int selected_idx = 0;
+  static bool active = 0;
+  if (GuiDropdownBox({20, 20, 256, 40}, "Hello world; Foo bar;Blah blah blah", &selected_idx, active)) {
+    active = !active;
+  }
+
+  DrawFPS(10, 10);
+
+  EndDrawing();
 }
