@@ -2,7 +2,7 @@
 #include "interval.h"
 #include "rtweekend.h"
 
-void write_colour(pixel &out, colour pixel_colour, int samples_per_pixel) {
+void write_colour(Pixel &out, colour pixel_colour, int samples_per_pixel) {
     auto r = pixel_colour.x();
     auto g = pixel_colour.y();
     auto b = pixel_colour.z();

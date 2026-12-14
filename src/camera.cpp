@@ -83,7 +83,7 @@ void Camera::Render(const hittable& world, tf::Subflow& subflow, bitmap& out_bmp
             pixel_colour += RayColour(r, max_depth, world);
           }
 
-          pixel& px = out_bmp.pixel_at(x, y);
+          Pixel& px = out_bmp.pixel_at(x, y);
           write_colour(px, pixel_colour, samples_per_pixel);
           spdlog::trace("output pixel at ({}, {}) -> ({}, {}, {})", x, y, px.r, px.g, px.b);
         });

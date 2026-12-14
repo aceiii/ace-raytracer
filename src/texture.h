@@ -66,10 +66,10 @@ public:
 
         auto i = static_cast<int>(u * image.width());
         auto j = static_cast<int>(v * image.height());
-        auto pixel = image.pixel_data(i, j);
+        auto Pixel = image.pixel_data(i, j);
 
         auto colour_scale = 1.0 / 255.0;
-        return colour(colour_scale * pixel[0], colour_scale * pixel[1], colour_scale * pixel[2]);
+        return colour(colour_scale * Pixel[0], colour_scale * Pixel[1], colour_scale * Pixel[2]);
     }
 
 private:

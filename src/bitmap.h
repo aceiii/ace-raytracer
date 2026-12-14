@@ -1,29 +1,30 @@
 #ifndef __BITMAP_H__
 #define __BITMAP_H__
 
-#include "pixel.h"
+#include "pixel.hpp"
 #include "timing.h"
 
 #include <spdlog/spdlog.h>
 #include <spdlog/fmt/bundled/color.h>
 #include <stb_image_write.h>
 
+
 class bitmap {
 public:
     const int width;
     const int height;
 
-    pixel* data;
+    Pixel* data;
 
     bitmap(int w, int h): width(w), height(h) {
-        data = new pixel[width * height];
+        data = new Pixel[width * height];
     }
 
     ~bitmap() {
         delete data;
     }
 
-    pixel& pixel_at(int x, int y) {
+    Pixel& pixel_at(int x, int y) {
         return data[(y * width) + x];
     }
 
@@ -44,7 +45,7 @@ public:
         }
     }
 
-    void fill(pixel col) {
+    void fill(Pixel col) {
         spdlog::info("Filling bitmap with color: ({}, {}, {}, {})", col.r, col.g, col.b, col.a);
         for (int y = 0; y < height; y += 1) {
             for (int x = 0; x < width; x += 1) {
@@ -57,7 +58,7 @@ public:
         spdlog::info("Clearing bitmap...");
         for (int y = 0; y < height; y += 1) {
             for (int x = 0; x < width; x += 1) {
-                data[(width * y) + x] = pixel { 0, 0, 0, 0 };
+                data[(width * y) + x] = Pixel { 0, 0, 0, 0 };
             }
         }
     }
