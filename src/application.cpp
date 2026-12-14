@@ -54,6 +54,26 @@ static void SetRaylibTraceLogLevel(const std::string& level) {
 int Application::Run(args::Config config) {
   config_ = std::move(config);
 
+  if (!Initialize()) {
+    return 1;
+  }
+
+  while (!WindowShouldClose()) {
+    float dt = GetFrameTime();
+    Update(dt);
+    Render();
+  }
+
+  camera_->cancel();
+  if (future.valid()) {
+    future.wait();
+  }
+  CloseWindow();
+
+  return 0;
+}
+
+bool Application::Initialize() {
   auto scene = scene::GetAvailableScenes()[0].build();
   world_ = std::make_unique<hittable_list>(std::make_shared<bvh_node>(scene.world));
 
@@ -106,22 +126,6 @@ int Application::Run(args::Config config) {
 
   SetTargetFPS(60);
 
-  while (!WindowShouldClose()) {
-    float dt = GetFrameTime();
-    Update(dt);
-    Render();
-  }
-
-  camera_->cancel();
-  if (future.valid()) {
-    future.wait();
-  }
-  CloseWindow();
-
-  return 0;
-}
-
-bool Application::Initialize() {
   return true;
 }
 
