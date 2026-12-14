@@ -21,7 +21,9 @@ private:
 
 private:
   args::Config config_;
+  tf::Taskflow taskflow_;
   std::unique_ptr<tf::Executor> executor_;
+  tf::Future<void> future_;
   std::unique_ptr<Camera> camera_;
   std::unique_ptr<bitmap> bmp_;
   std::unique_ptr<hittable_list> world_;
