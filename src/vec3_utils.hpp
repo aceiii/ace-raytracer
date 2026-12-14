@@ -45,13 +45,13 @@ inline Vec3 cross(const Vec3 &u, const Vec3 &v) {
 }
 
 inline Vec3 unit_vector(Vec3 v) {
-  return v / v.length();
+  return v / v.GetLength();
 }
 
 inline Vec3 random_in_unit_disk() {
   while (true) {
     auto p = Vec3(random_double(-1, 1), random_double(-1, 1), 0);
-    if (p.length_squared() < 1) {
+    if (p.GetLengthSquared() < 1) {
       return p;
     }
   }
@@ -59,8 +59,8 @@ inline Vec3 random_in_unit_disk() {
 
 inline Vec3 random_in_unit_sphere() {
   while (true) {
-    auto p = Vec3::random(-1, 1);
-    if (p.length_squared() < 1) {
+    auto p = Vec3::Random(-1, 1);
+    if (p.GetLengthSquared() < 1) {
       return p;
     }
   }
@@ -85,7 +85,7 @@ inline Vec3 reflect(const Vec3& v, const Vec3& n) {
 inline Vec3 refract(const Vec3& uv, const Vec3& n, double etai_over_etat) {
   auto cos_theta = fmin(dot(-uv, n), 1.0);
   Vec3 r_out_perp = etai_over_etat * (uv + cos_theta * n);
-  Vec3 r_out_parallel = -std::sqrt(fabs(1.0 - r_out_perp.length_squared())) * n;
+  Vec3 r_out_parallel = -std::sqrt(fabs(1.0 - r_out_perp.GetLengthSquared())) * n;
   return r_out_perp + r_out_parallel;
 }
 

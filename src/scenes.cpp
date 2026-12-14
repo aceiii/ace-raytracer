@@ -29,18 +29,18 @@ SceneInfo RandomSpheres() {
       auto choose_mat = random_double();
       auto center = point3(a + 0.9 * random_double(), 0.2, b + 0.9 * random_double());
 
-      if ((center - point3(4, 0.2, 0)).length() > 0.9) {
+      if ((center - point3(4, 0.2, 0)).GetLength() > 0.9) {
         std::shared_ptr<material> sphere_material;
 
         if (choose_mat < 0.8) {
           // diffuse
-          auto albedo = colour::random() * colour::random();
+          auto albedo = colour::Random() * colour::Random();
           sphere_material = std::make_shared<lambertian>(albedo);
           auto center2 = center + Vec3(0, random_double(0, 0.5), 0);
           world.add(std::make_shared<sphere>(center, center2, 0.2, sphere_material));
         } else if (choose_mat < 0.95) {
           // metal
-          auto albedo = colour::random(0.5, 1);
+          auto albedo = colour::Random(0.5, 1);
           auto fuzz = random_double(0, 0.5);
           sphere_material = std::make_shared<metal>(albedo, fuzz);
           world.add(std::make_shared<sphere>(center, 0.2, sphere_material));
@@ -307,7 +307,7 @@ SceneInfo FinalScene() {
   auto white = std::make_shared<lambertian>(colour(0.73, 0.73, 0.73));
   int ns = 1000;
   for (int j = 0; j < ns; j += 1) {
-    boxes2.add(std::make_shared<sphere>(point3::random(0, 165), 10, white));
+    boxes2.add(std::make_shared<sphere>(point3::Random(0, 165), 10, white));
   }
 
   scene.world.add(std::make_shared<translate>(std::make_shared<rotate_y>(std::make_shared<bvh_node>(boxes2), Angle{15.0}), Vec3(-100, 270, 395)));

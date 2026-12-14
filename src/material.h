@@ -50,7 +50,7 @@ public:
     auto scatter_direction = rec.normal + utils::vec3::random_unit_vector();
 
     // prevent issues when normal and random vector from being opposites otherwise bad happens
-    if (scatter_direction.near_zero()) {
+    if (scatter_direction.IsNearZero()) {
       scatter_direction = rec.normal;
     }
 
