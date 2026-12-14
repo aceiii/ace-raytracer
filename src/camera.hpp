@@ -1,6 +1,9 @@
 #pragma once
 
 #include "constants.hpp"
+#include "vec3.hpp"
+#include "vec3_utils.hpp"
+
 #include "rtweekend.h"
 #include "colour.h"
 #include "hittable.h"
@@ -38,7 +41,7 @@ public:
     Angle vfov{90.0};
     point3 lookfrom = point3(0, 0, -1); // center_ of Camera
     point3 lookat = point3(0, 0, 0); // target
-    vec3 vup = vec3(0, 1, 0); // Camera-relative "up" GetDirection
+    Vec3 vup = Vec3(0, 1, 0); // Camera-relative "up" GetDirection
 
     Angle defocus_angle{0.0}; // variation of angle of rays through each pixel
     double focus_dist = 10; // distance from Camera lookfrom to perfect focus
@@ -54,16 +57,16 @@ private:
     colour RayColour(const Ray& r, int depth, const hittable& world) const;
     Ray GetRay(int i, int j) const;
     point3 DefocusDiskSample() const;
-    vec3 PixelSampleSquare() const;
+    Vec3 PixelSampleSquare() const;
 
     int     image_height_;
     point3  center_;
     point3  pixel00_loc_;
-    vec3    pixel_delta_u_;
-    vec3    pixel_delta_v_;
-    vec3    u_, v_, w_; // Camera frame basis vectors
-    vec3    defocus_disk_u_;
-    vec3    defocus_disk_v_;
+    Vec3    pixel_delta_u_;
+    Vec3    pixel_delta_v_;
+    Vec3    u_, v_, w_; // Camera frame basis vectors
+    Vec3    defocus_disk_u_;
+    Vec3    defocus_disk_v_;
 
     bool stopped_ = true;
     bool done_ = false;

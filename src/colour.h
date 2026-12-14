@@ -2,13 +2,15 @@
 #define __COLOUR_H__
 
 #include "pixel.hpp"
-#include "vec3.h"
+#include "vec3.hpp"
+#include "vec3_utils.hpp"
 
 
-using colour = vec3;
+using colour = Vec3;
 
 inline colour lerp(double a, const colour& start, const colour& end) {
-    return (1.0 - a) * start + a * end;
+  using namespace utils::vec3;
+  return (1.0 - a) * start + a * end;
 }
 
 inline double linear_to_gamma(double linear_component) {

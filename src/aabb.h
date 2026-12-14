@@ -4,7 +4,7 @@
 #include "ray.hpp"
 
 #include "interval.h"
-#include "vec3.h"
+#include "vec3.hpp"
 
 
 class aabb {
@@ -95,7 +95,7 @@ public:
         return true;
     }
 
-    inline vec3 min() const {
+    inline Vec3 min() const {
         return {
             x.min,
             y.min,
@@ -103,7 +103,7 @@ public:
         };
     }
 
-    inline vec3 max() const {
+    inline Vec3 max() const {
         return {
             x.max,
             y.max,
@@ -111,7 +111,7 @@ public:
         };
     }
 
-    inline vec3 size() const {
+    inline Vec3 size() const {
         return {
             x.size(),
             y.size(),
@@ -120,11 +120,11 @@ public:
     }
 };
 
-inline aabb operator+(const aabb& bbox, const vec3& offset) {
+inline aabb operator+(const aabb& bbox, const Vec3& offset) {
     return aabb(bbox.x + offset.x(), bbox.y + offset.y(), bbox.z + offset.z());
 }
 
-inline aabb operator+(const vec3& offset, const aabb& bbox) {
+inline aabb operator+(const Vec3& offset, const aabb& bbox) {
     return bbox + offset;
 }
 

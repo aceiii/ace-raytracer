@@ -1,11 +1,11 @@
 #pragma once
 
-#include "vec3.h"
+#include "vec3.hpp"
 #include "raylib.hpp"
 
 namespace utils {
 
-  inline raylib::Vector3 ToVector3(const vec3& vec) {
+  inline raylib::Vector3 ToVector3(const Vec3& vec) {
     return raylib::Vector3 {
       static_cast<float>(vec.x()),
       static_cast<float>(vec.y()),
@@ -13,8 +13,8 @@ namespace utils {
     };
   }
 
-  inline vec3 FromVector3(const raylib::Vector3& vec) {
-    return vec3 {
+  inline Vec3 FromVector3(const raylib::Vector3& vec) {
+    return Vec3 {
       static_cast<double>(vec.x),
       static_cast<double>(vec.y),
       static_cast<double>(vec.z)

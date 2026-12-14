@@ -1,9 +1,12 @@
 #ifndef __SPHERE_H__
 #define __SPHERE_H__
 
+#include "point3.hpp"
+#include "vec3.hpp"
+
 #include "hittable.h"
-#include "vec3.h"
 #include "aabb.h"
+
 
 class sphere : public hittable {
 public:
@@ -22,11 +25,12 @@ private:
     double radius;
     std::shared_ptr<material> mat;
     bool is_moving;
-    vec3 center_vec;
+    Vec3 center_vec;
     aabb bbox;
 
-    inline point3 center(double GetTime) const {
-        return center1 + GetTime * center_vec;
+    inline point3 center(double time) const {
+      using namespace utils::vec3;
+      return center1 + time * center_vec;
     }
 
     static void get_sphere_uv(const point3& p, double& u, double& v);

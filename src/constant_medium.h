@@ -69,7 +69,7 @@ public:
             spdlog::trace("hit_distance = {:0.3f}, rec.t={:0.3f}, rec.p = ({:.2f},{:.2f},{:.2f})", hit_distance, rec.t, rec.p.x(), rec.p.y(), rec.p.z());
         }
 
-        rec.normal = vec3(1, 0, 0); // arbitrary
+        rec.normal = Vec3(1, 0, 0); // arbitrary
         rec.front_face = true; // also arbitrary
         rec.mat = phase_function;
 

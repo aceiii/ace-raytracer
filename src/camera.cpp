@@ -3,6 +3,7 @@
 
 void Camera::Initialize() {
   using namespace fmt;
+  using namespace utils::vec3;
 
   spdlog::info("Initializing Camera:");
 
@@ -24,8 +25,8 @@ void Camera::Initialize() {
   v_ = cross(w_, u_); // Camera up vector
 
   // Vectors across and down the viewport edges
-  vec3 viewport_u = viewport_width * u_;
-  vec3 viewport_v = viewport_height * -v_; // positive y is up
+  Vec3 viewport_u = viewport_width * u_;
+  Vec3 viewport_v = viewport_height * -v_; // positive y is up
 
   // Vectors from pixel to pixel across and down
   pixel_delta_u_ = viewport_u / image_width;
@@ -120,6 +121,8 @@ Dimensions Camera::GetImageDimensions() const {
 }
 
 colour Camera::RayColour(const Ray& r, int depth, const hittable& world) const {
+  using namespace utils::vec3;
+
   hit_record rec;
 
   // no more bounces, no more light
@@ -146,6 +149,8 @@ colour Camera::RayColour(const Ray& r, int depth, const hittable& world) const {
 }
 
 Ray Camera::GetRay(int i, int j) const {
+  using namespace utils::vec3;
+
   // get randomly sampled Camera ray for pixel at location i,j
   // originate from Camera defocus disk
 
@@ -160,12 +165,16 @@ Ray Camera::GetRay(int i, int j) const {
 }
 
 point3 Camera::DefocusDiskSample() const {
+  using namespace utils::vec3;
+
   // random point within defocus disk
-  auto p = random_in_unit_disk();
+  auto p = utils::vec3::random_in_unit_disk();
   return center_ + (p[0] * defocus_disk_u_) + (p[1] * defocus_disk_v_);
 }
 
-vec3 Camera::PixelSampleSquare() const {
+Vec3 Camera::PixelSampleSquare() const {
+  using namespace utils::vec3;
+
   // return random point in square surrounding pixel at GetOrigin
   auto px = -0.5 * random_double();
   auto py = -0.5 * random_double();

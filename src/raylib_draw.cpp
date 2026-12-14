@@ -2,6 +2,8 @@
 #include "raylib.hpp"
 
 #include "ray.hpp"
+#include "vec3.hpp"
+#include "vec3_utils.hpp"
 
 #include "rtweekend.h"
 #include "bvh.h"
@@ -10,7 +12,6 @@
 #include "material.h"
 #include "quad.h"
 #include "sphere.h"
-#include "vec3.h"
 
 
 using namespace raylib;
@@ -35,91 +36,93 @@ void bvh_node::draw(const DrawOptions& options) const {
 }
 
 void quad::draw(const DrawOptions& options) const {
-    auto mat_col = mat->get_colour();
+  using namespace utils::vec3;
 
-    raylib::Color col {
-        static_cast<uint8_t>(mat_col.x() * 255.999),
-        static_cast<uint8_t>(mat_col.y() * 255.999),
-        static_cast<uint8_t>(mat_col.z() * 255.999),
-        255,
-    };
+  auto mat_col = mat->get_colour();
 
-    auto a = Q;
-    auto b = Q + u;
-    auto c = Q + v;
-    auto d = Q + u + v;
+  raylib::Color col {
+    static_cast<uint8_t>(mat_col.x() * 255.999),
+    static_cast<uint8_t>(mat_col.y() * 255.999),
+    static_cast<uint8_t>(mat_col.z() * 255.999),
+    255,
+  };
 
-    Vector3 points[4] = {
-        { static_cast<float>(a.x()), static_cast<float>(a.y()), static_cast<float>(a.z()) },
-        { static_cast<float>(b.x()), static_cast<float>(b.y()), static_cast<float>(b.z()) },
-        { static_cast<float>(c.x()), static_cast<float>(c.y()), static_cast<float>(c.z()) },
-        { static_cast<float>(d.x()), static_cast<float>(d.y()), static_cast<float>(d.z()) },
-    };
+  auto a = Q;
+  auto b = Q + u;
+  auto c = Q + v;
+  auto d = Q + u + v;
 
-    DrawTriangleStrip3D(points, 4, col);
+  Vector3 points[4] = {
+    { static_cast<float>(a.x()), static_cast<float>(a.y()), static_cast<float>(a.z()) },
+    { static_cast<float>(b.x()), static_cast<float>(b.y()), static_cast<float>(b.z()) },
+    { static_cast<float>(c.x()), static_cast<float>(c.y()), static_cast<float>(c.z()) },
+    { static_cast<float>(d.x()), static_cast<float>(d.y()), static_cast<float>(d.z()) },
+  };
+
+  DrawTriangleStrip3D(points, 4, col);
 }
 
 void sphere::draw(const DrawOptions& options) const {
-    raylib::Vector3 ctr {
-        static_cast<float>(center1.x()),
-        static_cast<float>(center1.y()),
-        static_cast<float>(center1. z())
+  raylib::Vector3 ctr {
+    static_cast<float>(center1.x()),
+    static_cast<float>(center1.y()),
+    static_cast<float>(center1. z())
+  };
+
+  auto c = mat->get_colour();
+  raylib::Color col {
+    static_cast<uint8_t>(c.x() * 255.999),
+    static_cast<uint8_t>(c.y() * 255.999),
+    static_cast<uint8_t>(c.z() * 255.9999),
+    255,
+  };
+
+  int rings = 10;
+  int slices = 10;
+
+  if (radius > 99) {
+    rings = 20;
+    slices = 20;
+  }
+
+  if (radius > 499) {
+    rings = 40;
+    slices = 40;
+  }
+
+  raylib::DrawSphereEx(ctr, radius, rings, slices, col);
+
+  if (options.enable_debug) {
+    Vector3 size {
+      static_cast<float>(bbox.x.size()),
+      static_cast<float>(bbox.y.size()),
+      static_cast<float>(bbox.z.size()),
     };
 
-    auto c = mat->get_colour();
-    raylib::Color col {
-        static_cast<uint8_t>(c.x() * 255.999),
-        static_cast<uint8_t>(c.y() * 255.999),
-        static_cast<uint8_t>(c.z() * 255.9999),
-        255,
-    };
+    spdlog::trace("Drawing bbox at ({:0.2f},{:0.2f},{:0.2f}) with sides of size ({:0.2f},{:0.2f},{:0.2f})", ctr.x, ctr.y, ctr.z, size.x, size.y, size.z);
 
-    int rings = 10;
-    int slices = 10;
-
-    if (radius > 99) {
-        rings = 20;
-        slices = 20;
-    }
-
-    if (radius > 499) {
-        rings = 40;
-        slices = 40;
-    }
-
-    raylib::DrawSphereEx(ctr, radius, rings, slices, col);
-
-    if (options.enable_debug) {
-        Vector3 size {
-            static_cast<float>(bbox.x.size()),
-            static_cast<float>(bbox.y.size()),
-            static_cast<float>(bbox.z.size()),
-        };
-
-        spdlog::trace("Drawing bbox at ({:0.2f},{:0.2f},{:0.2f}) with sides of size ({:0.2f},{:0.2f},{:0.2f})", ctr.x, ctr.y, ctr.z, size.x, size.y, size.z);
-
-        raylib::DrawCubeWiresV(ctr, size, MAROON);
-    }
+    raylib::DrawCubeWiresV(ctr, size, MAROON);
+  }
 }
 
 void constant_medium::draw(const DrawOptions& options) const {
-    boundary->draw(options);
+  boundary->draw(options);
 }
 
 void translate::draw(const DrawOptions& options) const {
-    raylib::rlPushMatrix();
-    raylib::rlTranslatef(
-        static_cast<float>(offset.x()),
-        static_cast<float>(offset.y()),
-        static_cast<float>(offset.z())
-    );
-    object->draw(options);
-    raylib::rlPopMatrix();
+  raylib::rlPushMatrix();
+  raylib::rlTranslatef(
+    static_cast<float>(offset.x()),
+    static_cast<float>(offset.y()),
+    static_cast<float>(offset.z())
+  );
+  object->draw(options);
+  raylib::rlPopMatrix();
 }
 
 void rotate_y::draw(const DrawOptions& options) const {
-    raylib::rlPushMatrix();
-    raylib::rlRotatef(angle_.degrees, 0, 1, 0);
-    object->draw(options);
-    raylib::rlPopMatrix();
+  raylib::rlPushMatrix();
+  raylib::rlRotatef(angle_.degrees, 0, 1, 0);
+  object->draw(options);
+  raylib::rlPopMatrix();
 }
