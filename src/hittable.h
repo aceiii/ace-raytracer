@@ -30,7 +30,7 @@ public:
       // Sets the hit record normal vector
       // NOTE: the parameter `outward_normal` is assumed to have unit length
 
-      front_face = utils::vec3::dot(r.GetDirection(), outward_normal) < 0;
+      front_face = utils::vec3::Dot(r.GetDirection(), outward_normal) < 0;
       normal = front_face ? outward_normal : -outward_normal;
     }
 };

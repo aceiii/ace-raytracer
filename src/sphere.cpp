@@ -37,7 +37,7 @@ bool sphere::hit(const Ray& r, interval ray_t, hit_record& rec) const {
   point3 center0 = is_moving ? sphere::center(r.GetTime()) : center1;
   Vec3 oc = r.GetOrigin() - center0;
   auto a = r.GetDirection().GetLengthSquared();
-  auto half_b = utils::vec3::dot(oc, r.GetDirection());
+  auto half_b = utils::vec3::Dot(oc, r.GetDirection());
   auto c = oc.GetLengthSquared() - radius * radius;
 
   auto discriminant = half_b * half_b - a * c;

@@ -20,9 +20,9 @@ void Camera::Initialize() {
   auto viewport_width = viewport_height * (static_cast<double>(image_width) / image_height_);
 
   // calculate basis vectors for Camera
-  w_ = unit_vector(lookfrom - lookat); // opposite GetDirection of lookat
-  u_ = unit_vector(cross(vup, w_)); // Camera right vector
-  v_ = cross(w_, u_); // Camera up vector
+  w_ = UnitVector(lookfrom - lookat); // opposite GetDirection of lookat
+  u_ = UnitVector(Cross(vup, w_)); // Camera right vector
+  v_ = Cross(w_, u_); // Camera up vector
 
   // Vectors across and down the viewport edges
   Vec3 viewport_u = viewport_width * u_;
@@ -168,7 +168,7 @@ point3 Camera::DefocusDiskSample() const {
   using namespace utils::vec3;
 
   // random point within defocus disk
-  auto p = utils::vec3::random_in_unit_disk();
+  auto p = utils::vec3::RandomInUnitDisk();
   return center_ + (p[0] * defocus_disk_u_) + (p[1] * defocus_disk_v_);
 }
 

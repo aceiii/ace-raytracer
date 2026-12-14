@@ -10,7 +10,7 @@ public:
   perlin() {
     ranvec = new Vec3[point_count];
     for (int i = 0; i < point_count; i += 1) {
-      ranvec[i] = utils::vec3::unit_vector(Vec3::Random(-1, 1));
+      ranvec[i] = utils::vec3::UnitVector(Vec3::Random(-1, 1));
     }
 
     perm_x = perlin_generate_perm();
@@ -125,7 +125,7 @@ private:
           accum += (i * uu + (1 - i) * (1 - uu)) *
                     (j * vv + (1 - j) * (1 - vv)) *
                     (k * ww + (1 - k) * (1 - ww)) *
-                    utils::vec3::dot(c[i][j][k], weight_v);
+                    utils::vec3::Dot(c[i][j][k], weight_v);
         }
       }
     }
