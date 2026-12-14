@@ -33,13 +33,13 @@ public:
         spdlog::info("Writing bitmap to file: {}", styled(filename, fg(color(color::aqua))));
 
         const int channels = 4;
-        timer time;
+        timer GetTime;
 
         auto img = stbi_write_png(filename.c_str(), width, height, channels, data, channels * width);
         if (!img) {
             spdlog::error("Failed to write file");
         } else {
-            auto diff = time.duration<timer::milliseconds>();
+            auto diff = GetTime.duration<timer::milliseconds>();
             spdlog::info("Write to file IsComplete. Took {}", format(fg(color::aqua), "{:.2f}ms", diff));
         }
     }

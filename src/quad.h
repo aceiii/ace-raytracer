@@ -26,8 +26,8 @@ public:
         return bbox;
     }
 
-    bool hit(const ray&r, interval ray_t, hit_record& rec) const override {
-        auto denom = dot(normal, r.direction());
+    bool hit(const Ray&r, interval ray_t, hit_record& rec) const override {
+        auto denom = dot(normal, r.GetDirection());
 
         // no hit if ray is parallel to plane
         if (fabs(denom) < 1e-8) {
@@ -35,7 +35,7 @@ public:
         }
 
         // return false if hit point parameter t is outside of ray interval
-        auto t = (D - dot(normal, r.origin())) / denom;
+        auto t = (D - dot(normal, r.GetOrigin())) / denom;
         if (!ray_t.contains(t)) {
             return false;
         }

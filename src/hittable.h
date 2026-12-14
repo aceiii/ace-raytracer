@@ -1,12 +1,14 @@
 #ifndef __HITTABLE_H__
 #define __HITTABLE_H__
 
-#include "ray.h"
+#include "ray.hpp"
+
 #include "interval.h"
 #include "aabb.h"
 #include "angle.hpp"
 
 #include <memory>
+
 
 struct DrawOptions;
 
@@ -22,11 +24,11 @@ public:
     double v;
     bool front_face;
 
-    inline void set_face_normal(const ray& r, const vec3& outward_normal) {
+    inline void set_face_normal(const Ray& r, const vec3& outward_normal) {
         // Sets the hit record normal vector
         // NOTE: the parameter `outward_normal` is assumed to have unit length
 
-        front_face = dot(r.direction(), outward_normal) < 0;
+        front_face = dot(r.GetDirection(), outward_normal) < 0;
         normal = front_face ? outward_normal : -outward_normal;
     }
 };
@@ -35,7 +37,7 @@ class hittable {
 public:
     virtual ~hittable() = default;
 
-    virtual bool hit(const ray& r, interval ray_t, hit_record& rec) const = 0;
+    virtual bool hit(const Ray& r, interval ray_t, hit_record& rec) const = 0;
     virtual aabb bounding_box() const = 0;
 
     virtual void draw(const DrawOptions& options) const = 0;
@@ -49,9 +51,9 @@ public:
         bbox = object->bounding_box() + offset;
     }
 
-    bool hit(const ray& r, interval ray_t, hit_record& rec) const override {
+    bool hit(const Ray& r, interval ray_t, hit_record& rec) const override {
         // move ray backwards by offset
-        ray offset_r(r.origin() - offset, r.direction(), r.time());
+        Ray offset_r(r.GetOrigin() - offset, r.GetDirection(), r.GetTime());
 
         // determine point of intersection
         if (!object->hit(offset_r, ray_t, rec)) {
@@ -106,18 +108,18 @@ public:
         }
     }
 
-    bool hit(const ray& r, interval ray_t, hit_record& rec) const override {
+    bool hit(const Ray& r, interval ray_t, hit_record& rec) const override {
         // convert from world to object space
-        auto origin = r.origin();
-        auto direction = r.direction();
+        auto origin = r.GetOrigin();
+        auto direction = r.GetDirection();
 
-        origin[0] = cos_theta * r.origin()[0] - sin_theta * r.origin()[2];
-        origin[2] = sin_theta * r.origin()[0] + cos_theta * r.origin()[2];
+        origin[0] = cos_theta * r.GetOrigin()[0] - sin_theta * r.GetOrigin()[2];
+        origin[2] = sin_theta * r.GetOrigin()[0] + cos_theta * r.GetOrigin()[2];
 
-        direction[0] = cos_theta * r.direction()[0] - sin_theta * r.direction()[2];
-        direction[2] = sin_theta * r.direction()[0] + cos_theta * r.direction()[2];
+        direction[0] = cos_theta * r.GetDirection()[0] - sin_theta * r.GetDirection()[2];
+        direction[2] = sin_theta * r.GetDirection()[0] + cos_theta * r.GetDirection()[2];
 
-        ray rotated_r(origin, direction, r.time());
+        Ray rotated_r(origin, direction, r.GetTime());
 
         if (!object->hit(rotated_r, ray_t, rec)) {
             return false;

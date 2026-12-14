@@ -1,15 +1,17 @@
 #include "draw_options.hpp"
 #include "raylib.hpp"
 
+#include "ray.hpp"
+
 #include "rtweekend.h"
 #include "bvh.h"
 #include "constant_medium.h"
 #include "hittable.h"
 #include "material.h"
 #include "quad.h"
-#include "ray.h"
 #include "sphere.h"
 #include "vec3.h"
+
 
 using namespace raylib;
 

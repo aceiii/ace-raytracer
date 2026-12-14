@@ -38,7 +38,7 @@ public:
     Angle vfov{90.0};
     point3 lookfrom = point3(0, 0, -1); // center_ of Camera
     point3 lookat = point3(0, 0, 0); // target
-    vec3 vup = vec3(0, 1, 0); // Camera-relative "up" direction
+    vec3 vup = vec3(0, 1, 0); // Camera-relative "up" GetDirection
 
     Angle defocus_angle{0.0}; // variation of angle of rays through each pixel
     double focus_dist = 10; // distance from Camera lookfrom to perfect focus
@@ -51,8 +51,8 @@ public:
     Dimensions GetImageDimensions() const;
 
 private:
-    colour RayColour(const ray& r, int depth, const hittable& world) const;
-    ray GetRay(int i, int j) const;
+    colour RayColour(const Ray& r, int depth, const hittable& world) const;
+    Ray GetRay(int i, int j) const;
     point3 DefocusDiskSample() const;
     vec3 PixelSampleSquare() const;
 

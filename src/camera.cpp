@@ -19,7 +19,7 @@ void Camera::Initialize() {
   auto viewport_width = viewport_height * (static_cast<double>(image_width) / image_height_);
 
   // calculate basis vectors for Camera
-  w_ = unit_vector(lookfrom - lookat); // opposite direction of lookat
+  w_ = unit_vector(lookfrom - lookat); // opposite GetDirection of lookat
   u_ = unit_vector(cross(vup, w_)); // Camera right vector
   v_ = cross(w_, u_); // Camera up vector
 
@@ -48,7 +48,7 @@ void Camera::Initialize() {
 void Camera::Render(const hittable& world, tf::Subflow& subflow, bitmap& out_bmp) {
   using namespace fmt;
 
-  timer time;
+  timer GetTime;
 
   spdlog::info("IsRendering scene...");
 
@@ -79,7 +79,7 @@ void Camera::Render(const hittable& world, tf::Subflow& subflow, bitmap& out_bmp
 
           colour pixel_colour(0, 0, 0);
           for (int sample = 0; sample < samples_per_pixel; sample += 1) {
-            ray r = GetRay(x, y);
+            Ray r = GetRay(x, y);
             pixel_colour += RayColour(r, max_depth, world);
           }
 
@@ -98,7 +98,7 @@ void Camera::Render(const hittable& world, tf::Subflow& subflow, bitmap& out_bmp
   }
 
   done_ = true;
-  auto diff = time.duration<timer::milliseconds>();
+  auto diff = GetTime.duration<timer::milliseconds>();
   spdlog::info("IsRendering completed in {}", format(fg(color::aqua), "{:.2f}ms", diff));
 }
 
@@ -119,7 +119,7 @@ Dimensions Camera::GetImageDimensions() const {
   return { image_width, image_height_ };
 }
 
-colour Camera::RayColour(const ray& r, int depth, const hittable& world) const {
+colour Camera::RayColour(const Ray& r, int depth, const hittable& world) const {
   hit_record rec;
 
   // no more bounces, no more light
@@ -132,7 +132,7 @@ colour Camera::RayColour(const ray& r, int depth, const hittable& world) const {
     return background;
   }
 
-  ray scattered;
+  Ray scattered;
   colour attenuation;
   colour colour_from_emission = rec.mat->emitted(rec.u, rec.v, rec.p);
 
@@ -145,7 +145,7 @@ colour Camera::RayColour(const ray& r, int depth, const hittable& world) const {
   return colour_from_emission + colour_from_scatter;
 }
 
-ray Camera::GetRay(int i, int j) const {
+Ray Camera::GetRay(int i, int j) const {
   // get randomly sampled Camera ray for pixel at location i,j
   // originate from Camera defocus disk
 
@@ -156,7 +156,7 @@ ray Camera::GetRay(int i, int j) const {
   auto ray_direction = pixel_sample - ray_origin;
   auto ray_time = random_double();
 
-  return ray(ray_origin, ray_direction, ray_time);
+  return Ray(ray_origin, ray_direction, ray_time);
 }
 
 point3 Camera::DefocusDiskSample() const {
@@ -166,7 +166,7 @@ point3 Camera::DefocusDiskSample() const {
 }
 
 vec3 Camera::PixelSampleSquare() const {
-  // return random point in square surrounding pixel at origin
+  // return random point in square surrounding pixel at GetOrigin
   auto px = -0.5 * random_double();
   auto py = -0.5 * random_double();
   return (px * pixel_delta_u_) + (py * pixel_delta_v_);

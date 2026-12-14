@@ -1,14 +1,16 @@
 #ifndef __MATERIAL_H__
 #define __MATERIAL_H__
 
+#include "ray.hpp"
+
 #include "rtweekend.h"
 #include "colour.h"
 #include "hittable.h"
-#include "ray.h"
 #include "texture.h"
 
 #include <algorithm>
 #include <memory>
+
 
 class hit_record;
 
@@ -20,7 +22,7 @@ public:
         return colour(0, 0, 0);
     }
 
-    virtual bool scatter(const ray& r_in, const hit_record& rec, colour &attenuation, ray& scattered) const = 0;
+    virtual bool scatter(const Ray& r_in, const hit_record& rec, colour &attenuation, Ray& scattered) const = 0;
 
     // for drawing to viewport
     virtual colour get_colour() const = 0;
@@ -39,7 +41,7 @@ public:
         col = col / samples;
     }
 
-    bool scatter(const ray& r_in, const hit_record& rec, colour &attenuation, ray& scattered) const override {
+    bool scatter(const Ray& r_in, const hit_record& rec, colour &attenuation, Ray& scattered) const override {
         auto scatter_direction = rec.normal + random_unit_vector();
 
         // prevent issues when normal and random vector from being opposites otherwise bad happens
@@ -47,7 +49,7 @@ public:
             scatter_direction = rec.normal;
         }
 
-        scattered = ray(rec.p, scatter_direction, r_in.time());
+        scattered = Ray(rec.p, scatter_direction, r_in.GetTime());
         attenuation = albedo->value(rec.u, rec.v, rec.p);
         return true;
     }
@@ -65,11 +67,11 @@ class metal : public material {
 public:
     metal(const colour& a, double f): albedo(a), fuzz(f < 1 ? f : 1) {};
 
-    bool scatter(const ray& r_in, const hit_record& rec, colour& attenuation, ray& scattered) const override {
-        auto reflected = reflect(unit_vector(r_in.direction()), rec.normal);
-        scattered = ray(rec.p, reflected + fuzz * random_in_unit_sphere(), r_in.time());
+    bool scatter(const Ray& r_in, const hit_record& rec, colour& attenuation, Ray& scattered) const override {
+        auto reflected = reflect(unit_vector(r_in.GetDirection()), rec.normal);
+        scattered = Ray(rec.p, reflected + fuzz * random_in_unit_sphere(), r_in.GetTime());
         attenuation = albedo;
-        return dot(scattered.direction(), rec.normal) > 0;
+        return dot(scattered.GetDirection(), rec.normal) > 0;
     }
 
     colour get_colour() const override {
@@ -85,11 +87,11 @@ class dieletric : public material {
 public:
     dieletric(double index_of_refraction) : ir(index_of_refraction) {}
 
-    bool scatter(const ray& r_in, const hit_record& rec, colour& attenuation, ray& scattered) const override {
+    bool scatter(const Ray& r_in, const hit_record& rec, colour& attenuation, Ray& scattered) const override {
         attenuation = colour(1.0, 1.0, 1.0);
         double refraction_ratio = rec.front_face ? (1.0 /ir) : ir;
 
-        vec3 unit_direction = unit_vector(r_in.direction());
+        vec3 unit_direction = unit_vector(r_in.GetDirection());
         double cos_theta = fmin(dot(-unit_direction, rec.normal), 1.0);
         double sin_theta = sqrt(1.0 - cos_theta * cos_theta);
 
@@ -102,7 +104,7 @@ public:
             direction = refract(unit_direction, rec.normal, refraction_ratio);
         }
 
-        scattered = ray(rec.p, direction, r_in.time());
+        scattered = Ray(rec.p, direction, r_in.GetTime());
         return true;
     }
 
@@ -129,7 +131,7 @@ public:
 
     diffuse_light(colour c) : emit(std::make_shared<solid_colour>(c)), col(c) {}
 
-    bool scatter(const ray& r_in, const hit_record& rec, colour& attenuation, ray& scattered) const override {
+    bool scatter(const Ray& r_in, const hit_record& rec, colour& attenuation, Ray& scattered) const override {
         return false;
     }
 
@@ -173,8 +175,8 @@ public:
         col = col / samples;
     }
 
-    bool scatter(const ray& r_in, const hit_record& rec, colour& attenuation, ray& scattered) const override {
-        scattered = ray(rec.p, random_unit_vector(), r_in.time());
+    bool scatter(const Ray& r_in, const hit_record& rec, colour& attenuation, Ray& scattered) const override {
+        scattered = Ray(rec.p, random_unit_vector(), r_in.GetTime());
         attenuation = albedo->value(rec.u, rec.v, rec.p);
         return true;
     }

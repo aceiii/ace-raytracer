@@ -20,7 +20,7 @@ public:
         : boundary(b), phase_function(std::make_shared<isotropic>(c)), neg_inv_density(-1/d)
     {}
 
-    bool hit(const ray& r, interval ray_t, hit_record& rec) const override {
+    bool hit(const Ray& r, interval ray_t, hit_record& rec) const override {
         // print samples when debugging when enableDebug set to true
         const bool enableDebug = false;
         const bool debugging = enableDebug && random_double() < 0.00001;
@@ -54,7 +54,7 @@ public:
             rec1.t = 0;
         }
 
-        auto ray_length = r.direction().length();
+        auto ray_length = r.GetDirection().length();
         auto distance_inside_boundary = (rec2.t - rec1.t) * ray_length;
         auto hit_distance = neg_inv_density * log(random_double());
 

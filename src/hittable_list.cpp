@@ -5,8 +5,6 @@
 #include <memory>
 #include <vector>
 
-using std::shared_ptr;
-using std::make_shared;
 
 hittable_list::hittable_list() {}
 hittable_list::hittable_list(std::shared_ptr<hittable> object) {
@@ -22,7 +20,7 @@ void hittable_list::add(std::shared_ptr<hittable> object) {
     bbox = aabb(bbox, object->bounding_box());
 }
 
-bool hittable_list::hit(const ray& r, interval ray_t, hit_record& rec) const {
+bool hittable_list::hit(const Ray& r, interval ray_t, hit_record& rec) const {
     hit_record temp_rec;
     bool hit_anything = false;
     auto closest_so_far = ray_t.max;

@@ -28,11 +28,11 @@ sphere::sphere(point3 _center1, point3 _center2, double _radius, std::shared_ptr
     center_vec = _center2 - _center1;
 }
 
-bool sphere::hit(const ray& r, interval ray_t, hit_record& rec) const {
-    point3 center0 = is_moving ? sphere::center(r.time()) : center1;
-    vec3 oc = r.origin() - center0;
-    auto a = r.direction().length_squared();
-    auto half_b = dot(oc, r.direction());
+bool sphere::hit(const Ray& r, interval ray_t, hit_record& rec) const {
+    point3 center0 = is_moving ? sphere::center(r.GetTime()) : center1;
+    vec3 oc = r.GetOrigin() - center0;
+    auto a = r.GetDirection().length_squared();
+    auto half_b = dot(oc, r.GetDirection());
     auto c = oc.length_squared() - radius * radius;
 
     auto discriminant = half_b * half_b - a * c;

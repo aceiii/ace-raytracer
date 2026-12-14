@@ -1,9 +1,11 @@
 #ifndef __AABB_H__
 #define __AABB_H__
 
+#include "ray.hpp"
+
 #include "interval.h"
 #include "vec3.h"
-#include "ray.h"
+
 
 class aabb {
 public:
@@ -66,10 +68,10 @@ public:
     // }
 
     // optimized version by Andrew Kensler from Pixar
-    bool hit(const ray& r, interval ray_t) const {
+    bool hit(const Ray& r, interval ray_t) const {
         for (int a = 0; a < 3; a += 1) {
-            auto invD = 1 / r.direction()[a];
-            auto orig = r.origin()[a];
+            auto invD = 1 / r.GetDirection()[a];
+            auto orig = r.GetOrigin()[a];
 
             auto t0 = (axis(a).min - orig) * invD;
             auto t1 = (axis(a).max - orig) * invD;
