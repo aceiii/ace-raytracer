@@ -72,7 +72,7 @@ int Application::Run(args::Config config) {
   camera_->init();
 
   auto dims = camera_->get_image_dimensions();
-  bmp_ = std::make_shared<bitmap>(dims.width, dims.height);
+  bmp_ = std::make_unique<bitmap>(dims.width, dims.height);
 
   executor_ = std::make_unique<tf::Executor>(config_.num_threads);
 
@@ -84,7 +84,7 @@ int Application::Run(args::Config config) {
     camera_->samples_per_pixel = (int)samples;
     camera_->max_depth = (int)max_depth;
     camera_->init();
-    camera_->render(*world_, subflow, bmp_);
+    camera_->render(*world_, subflow, *bmp_);
   });
 
   SetRaylibTraceLogLevel(config_.log_level);

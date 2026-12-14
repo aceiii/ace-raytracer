@@ -23,7 +23,7 @@ private:
   args::Config config_;
   std::unique_ptr<tf::Executor> executor_;
   std::unique_ptr<camera> camera_;
-  std::shared_ptr<bitmap> bmp_;
+  std::unique_ptr<bitmap> bmp_;
   std::unique_ptr<hittable_list> world_;
 };
 

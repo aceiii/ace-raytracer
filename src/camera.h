@@ -51,7 +51,7 @@ public:
         return { image_width, image_height };
     }
 
-    void render(const hittable& world, tf::Subflow& subflow, std::shared_ptr<bitmap> out_bmp) {
+    void render(const hittable& world, tf::Subflow& subflow, bitmap& out_bmp) {
         using namespace fmt;
 
         timer time;
@@ -78,7 +78,7 @@ public:
                 timer row_time;
 
                 for (int x = curr_chunk.x1; x < curr_chunk.x2 && !stopped; x += 1) {
-                    auto task = subflow.emplace([&, x, y, out_bmp, this]() {
+                    auto task = subflow.emplace([&, x, y, this]() {
                         if (stopped) {
                             return;
                         }
@@ -89,7 +89,7 @@ public:
                             pixel_colour += ray_colour(r, max_depth, world);
                         }
 
-                        pixel& px = out_bmp->pixel_at(x, y);
+                        pixel& px = out_bmp.pixel_at(x, y);
                         write_colour(px, pixel_colour, samples_per_pixel);
                         spdlog::trace("output pixel at ({}, {}) -> ({}, {}, {})", x, y, px.r, px.g, px.b);
                     });
