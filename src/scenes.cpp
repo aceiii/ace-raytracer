@@ -11,7 +11,7 @@
 using namespace std::string_literals;
 
 
-SceneInfo random_spheres() {
+SceneInfo RandomSpheres() {
     hittable_list world;
 
     auto checker = std::make_shared<checker_texture>(0.32, colour(0.2, 0.3, 0.1), colour(0.9, 0.9, 0.9));
@@ -69,7 +69,7 @@ SceneInfo random_spheres() {
     return scene;
 }
 
-SceneInfo two_spheres() {
+SceneInfo TwoSpheres() {
     hittable_list world;
 
     auto checker = std::make_shared<checker_texture>(0.8, colour(0.2, 0.3, 0.1), colour(0.9, 0.9, 0.9));
@@ -91,7 +91,7 @@ SceneInfo two_spheres() {
     return scene;
 }
 
-SceneInfo earth() {
+SceneInfo Earth() {
     hittable_list world;
 
     auto earth_texture = std::make_shared<image_texture>("earthmap.jpg");
@@ -113,7 +113,7 @@ SceneInfo earth() {
     return scene;
 }
 
-SceneInfo two_perlin_spheres() {
+SceneInfo TwoPerlinSpheres() {
     SceneInfo scene;
 
     auto pertext = std::make_shared<noise_texture>(4);
@@ -131,7 +131,7 @@ SceneInfo two_perlin_spheres() {
     return scene;
 }
 
-SceneInfo quads() {
+SceneInfo Quads() {
     SceneInfo scene;
 
     auto left_red = std::make_shared<lambertian>(colour(1.0, 0.2, 0.2));
@@ -157,7 +157,7 @@ SceneInfo quads() {
     return scene;
 }
 
-SceneInfo simple_light() {
+SceneInfo SimpleLight() {
     SceneInfo scene;
 
     auto pertext = std::make_shared<noise_texture>(4);
@@ -178,7 +178,7 @@ SceneInfo simple_light() {
     return scene;
 }
 
-SceneInfo cornell_box() {
+SceneInfo CornellBox() {
     SceneInfo scene;
 
     auto red = std::make_shared<lambertian>(colour(0.65, 0.05, 0.05));
@@ -213,7 +213,7 @@ SceneInfo cornell_box() {
     return scene;
 }
 
-SceneInfo cornell_smoke() {
+SceneInfo CornellSmoke() {
     SceneInfo scene;
 
     auto red = std::make_shared<lambertian>(colour(0.65, 0.05, 0.05));
@@ -248,7 +248,7 @@ SceneInfo cornell_smoke() {
     return scene;
 }
 
-SceneInfo final_scene() {
+SceneInfo FinalScene() {
     SceneInfo scene;
 
     hittable_list boxes1;
@@ -318,14 +318,14 @@ std::vector<scene::AvailableScene> scene::GetAvailableScenes() {
   using namespace scene;
 
   static std::vector<AvailableScene> scenes = {
-    AvailableScene{"Random spheres"s, random_spheres},
-    AvailableScene{"Two spheres"s, two_spheres},
-    AvailableScene{"Earth"s, earth},
-    AvailableScene{"Two perlin spheres"s, two_perlin_spheres},
-    AvailableScene{"Quads"s, quads},
-    AvailableScene{"Simple light"s, simple_light},
-    AvailableScene{"Cornell box"s, cornell_box},
-    AvailableScene{"Final scene"s, final_scene}
+    AvailableScene{"Random spheres"s, RandomSpheres},
+    AvailableScene{"Two spheres"s, TwoSpheres},
+    AvailableScene{"Earth"s, Earth},
+    AvailableScene{"Two perlin spheres"s, TwoPerlinSpheres},
+    AvailableScene{"Quads"s, Quads},
+    AvailableScene{"Simple light"s, SimpleLight},
+    AvailableScene{"Cornell box"s, CornellBox},
+    AvailableScene{"Final scene"s, FinalScene}
   };
 
   return scenes;
