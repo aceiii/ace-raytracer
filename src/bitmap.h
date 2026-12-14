@@ -40,7 +40,7 @@ public:
             spdlog::error("Failed to write file");
         } else {
             auto diff = time.duration<timer::milliseconds>();
-            spdlog::info("Write to file complete. Took {}", format(fg(color::aqua), "{:.2f}ms", diff));
+            spdlog::info("Write to file IsComplete. Took {}", format(fg(color::aqua), "{:.2f}ms", diff));
         }
     }
 

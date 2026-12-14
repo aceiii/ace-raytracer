@@ -2,7 +2,7 @@
 
 #include "args.hpp"
 
-#include "camera.h"
+#include "camera.hpp"
 #include "bitmap.h"
 #include "hittable_list.h"
 
@@ -22,7 +22,7 @@ private:
 private:
   args::Config config_;
   std::unique_ptr<tf::Executor> executor_;
-  std::unique_ptr<camera> camera_;
+  std::unique_ptr<Camera> camera_;
   std::unique_ptr<bitmap> bmp_;
   std::unique_ptr<hittable_list> world_;
 };

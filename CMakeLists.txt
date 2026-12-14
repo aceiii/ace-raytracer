@@ -26,7 +26,6 @@ add_subdirectory(external/argparse)
 add_subdirectory(external/magic_enum)
 
 # raygui
-add_compile_definitions(RAYGUI_IMPLEMENTATION TRUE)
 add_subdirectory(external/raygui/projects/CMake)
 
 

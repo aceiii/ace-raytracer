@@ -1,11 +1,11 @@
 #include "application.hpp"
 #include "draw_options.hpp"
+#include "raylib.hpp"
 #include "scenes.hpp"
 #include "utils.hpp"
 
 #include "bitmap.h"
 #include "bvh.h"
-#include "camera.h"
 #include "constant_medium.h"
 #include "hittable_list.h"
 #include "material.h"
@@ -14,16 +14,13 @@
 #include "sphere.h"
 #include "texture.h"
 
-#include <raylib.h>
-#include <raygui.h>
-
 
 namespace {
   tf::Taskflow taskflow;
   tf::Future<void> future;
 
-  Camera3D cam3d;
-  Texture2D renderedTexture;
+  raylib::Camera3D cam3d;
+  raylib::Texture2D renderedTexture;
 
   float samples;
   float max_depth;
@@ -35,17 +32,17 @@ namespace {
 
 static void SetRaylibTraceLogLevel(const std::string& level) {
   if (level == "trace") {
-    SetTraceLogLevel(LOG_TRACE);
+    raylib::SetTraceLogLevel(raylib::LOG_TRACE);
   } else if (level == "debug") {
-    SetTraceLogLevel(LOG_DEBUG);
+    raylib::SetTraceLogLevel(raylib::LOG_DEBUG);
   } else if (level == "info") {
-    SetTraceLogLevel(LOG_INFO);
+    raylib::SetTraceLogLevel(raylib::LOG_INFO);
   } else if (level == "warn") {
-    SetTraceLogLevel(LOG_WARNING);
+    raylib::SetTraceLogLevel(raylib::LOG_WARNING);
   } else if (level == "err") {
-    SetTraceLogLevel(LOG_ERROR);
+    raylib::SetTraceLogLevel(raylib::LOG_ERROR);
   } else if (level == "off") {
-    SetTraceLogLevel(LOG_NONE);
+    raylib::SetTraceLogLevel(raylib::LOG_NONE);
   } else {
     fmt::print("Invalid log: {}", level);
   }
@@ -58,17 +55,17 @@ int Application::Run(args::Config config) {
     return 1;
   }
 
-  while (!WindowShouldClose()) {
-    float dt = GetFrameTime();
+  while (!raylib::WindowShouldClose()) {
+    float dt = raylib::GetFrameTime();
     Update(dt);
     Render();
   }
 
-  camera_->cancel();
+  camera_->Cancel();
   if (future.valid()) {
     future.wait();
   }
-  CloseWindow();
+  raylib::CloseWindow();
 
   return 0;
 }
@@ -77,7 +74,7 @@ bool Application::Initialize() {
   auto scene = scene::GetAvailableScenes()[0].build();
   world_ = std::make_unique<hittable_list>(std::make_shared<bvh_node>(scene.world));
 
-  camera_ = std::make_unique<camera>();
+  camera_ = std::make_unique<Camera>();
   camera_->aspect_ratio = 16.0 / 9.0;
   camera_->image_width = 1024;
   camera_->samples_per_pixel = 20;
@@ -89,9 +86,9 @@ bool Application::Initialize() {
   camera_->defocus_angle = scene.defocus_angle;
   camera_->focus_dist = scene.focus_dist;
   camera_->background = scene.background;
-  camera_->init();
+  camera_->Initialize();
 
-  auto dims = camera_->get_image_dimensions();
+  auto dims = camera_->GetImageDimensions();
   bmp_ = std::make_unique<bitmap>(dims.width, dims.height);
 
   executor_ = std::make_unique<tf::Executor>(config_.num_threads);
@@ -103,60 +100,60 @@ bool Application::Initialize() {
     camera_->vfov = cam3d.fovy;
     camera_->samples_per_pixel = (int)samples;
     camera_->max_depth = (int)max_depth;
-    camera_->init();
-    camera_->render(*world_, subflow, *bmp_);
+    camera_->Initialize();
+    camera_->Render(*world_, subflow, *bmp_);
   });
 
   SetRaylibTraceLogLevel(config_.log_level);
 
-  InitWindow(dims.width, dims.height, "Ace Raytracer!");
-  SetExitKey(KEY_ESCAPE);
+  raylib::InitWindow(dims.width, dims.height, "Ace Raytracer!");
+  raylib::SetExitKey(raylib::KEY_ESCAPE);
 
-  Image imgBlank = GenImageColor(dims.width, dims.height, BLANK);
-  renderedTexture = LoadTextureFromImage(imgBlank);
+  raylib::Image imgBlank = raylib::GenImageColor(dims.width, dims.height, raylib::BLANK);
+  renderedTexture = raylib::LoadTextureFromImage(imgBlank);
 
   cam3d.fovy = camera_->vfov;
   cam3d.position = utils::ToVector3(camera_->lookfrom);
   cam3d.target = utils::ToVector3(camera_->lookat);
   cam3d.up = utils::ToVector3(camera_->vup);
-  cam3d.projection = CAMERA_PERSPECTIVE;
+  cam3d.projection = raylib::CAMERA_PERSPECTIVE;
 
   samples = camera_->samples_per_pixel;
   max_depth = camera_->max_depth;
 
-  SetTargetFPS(60);
+  raylib::SetTargetFPS(60);
 
   return true;
 }
 
 void Application::Update(float dt) {
-  if (IsKeyPressed(KEY_SPACE)) {
+  if (raylib::IsKeyPressed(raylib::KEY_SPACE)) {
     show_panel = !show_panel;
-    enable_move = !show_panel && !camera_->rendering();
+    enable_move = !show_panel && !camera_->IsRendering();
   }
 
-  if (!camera_->rendering() && enable_move) {
-    UpdateCamera(&cam3d, CAMERA_THIRD_PERSON);
+  if (!camera_->IsRendering() && enable_move) {
+    raylib::UpdateCamera(&cam3d, raylib::CAMERA_THIRD_PERSON);
   }
 
-  UpdateTexture(renderedTexture, bmp_->data);
+  raylib::UpdateTexture(renderedTexture, bmp_->data);
 }
 
 void Application::Render() {
   auto restart_render = [&, this]() {
     bmp_->clear();
-    camera_->cancel();
+    camera_->Cancel();
     if (future.valid()) {
       future.wait();
     }
     future = executor_->run(taskflow);
   };
 
-  float screen_width = GetScreenWidth();
-  float screen_height = GetScreenHeight();
+  float screen_width = raylib::GetScreenWidth();
+  float screen_height = raylib::GetScreenHeight();
 
-  BeginDrawing();
-  ClearBackground(BLACK);
+  raylib::BeginDrawing();
+  raylib::ClearBackground(raylib::BLACK);
 
   BeginMode3D(cam3d);
 
@@ -164,16 +161,16 @@ void Application::Render() {
       enable_debug,
   };
   world_->draw(options);
-  EndMode3D();
+  raylib::EndMode3D();
 
-  DrawTexture(renderedTexture, 0, 0, WHITE);
+  raylib::DrawTexture(renderedTexture, 0, 0, raylib::WHITE);
 
   auto status_text = "Idle";
   auto button_text = "Render";
-  if (camera_->rendering() && !camera_->complete()) {
-      status_text = "Rendering...";
-      button_text = "Cancel Rendering";
-  } else if (camera_->complete()) {
+  if (camera_->IsRendering() && !camera_->IsComplete()) {
+      status_text = "IsRendering...";
+      button_text = "Cancel IsRendering";
+  } else if (camera_->IsComplete()) {
       status_text = "Done";
   }
 
@@ -186,60 +183,60 @@ void Application::Render() {
   int padding = 16;
 
   if (show_panel) {
-    DrawRectangle(panel_x, panel_y, panel_width, panel_height , Fade(RAYWHITE, 0.8));
-    BeginScissorMode(panel_x, panel_y, panel_width, panel_height);
+    raylib::DrawRectangle(panel_x, panel_y, panel_width, panel_height , raylib::Fade(raylib::RAYWHITE, 0.8));
+    raylib::BeginScissorMode(panel_x, panel_y, panel_width, panel_height);
 
     int item_x = panel_x + padding;
     int item_y = panel_y + padding;
     int max_item_width = panel_width - padding - padding;
 
-    if (camera_->rendering() && !camera_->complete()) {
-      GuiLock();
-      GuiSetState(STATE_DISABLED);
+    if (camera_->IsRendering() && !camera_->IsComplete()) {
+      raylib::GuiLock();
+      raylib::GuiSetState(raylib::STATE_DISABLED);
     }
 
-    GuiCheckBox(Rectangle{ static_cast<float>(item_x), static_cast<float>(item_y), 16, 16 }, "Enable Debug Drawing", &enable_debug);
+    raylib::GuiCheckBox(raylib::Rectangle{ static_cast<float>(item_x), static_cast<float>(item_y), 16, 16 }, "Enable Debug Drawing", &enable_debug);
     item_y += 20 + 16;
 
-    DrawText(TextFormat("Samples: %d", (int)samples), item_x, item_y, 10, BLACK);
+    raylib::DrawText(raylib::TextFormat("Samples: %d", (int)samples), item_x, item_y, 10, raylib::BLACK);
     item_y += 10 + 8;
-    GuiSlider({ (float)item_x + 16, (float)item_y, (float)max_item_width - 32, 20 }, "1", "10000", (float*)&samples, 1, 10000);
+    raylib::GuiSlider({ (float)item_x + 16, (float)item_y, (float)max_item_width - 32, 20 }, "1", "10000", (float*)&samples, 1, 10000);
     item_y += 20 + 16;
-    DrawText(TextFormat("Max Depth: %d", (int)max_depth), item_x, item_y, 10, BLACK);
+    raylib::DrawText(raylib::TextFormat("Max Depth: %d", (int)max_depth), item_x, item_y, 10, raylib::BLACK);
     item_y += 10 + 8;
-    GuiSlider({ (float)item_x + 16, (float)item_y, (float)max_item_width - 32, 20 }, "1", "80", (float*)&max_depth, 1, 80);
+    raylib::GuiSlider({ (float)item_x + 16, (float)item_y, (float)max_item_width - 32, 20 }, "1", "80", (float*)&max_depth, 1, 80);
 
-    GuiSetState(STATE_NORMAL);
-    GuiUnlock();
+    raylib::GuiSetState(raylib::STATE_NORMAL);
+    raylib::GuiUnlock();
 
-    if (GuiButton({ (float)panel_x + padding, (float)panel_height - 32, (float)panel_width - 32, 32 }, button_text)) {
+    if (raylib::GuiButton({ (float)panel_x + padding, (float)panel_height - 32, (float)panel_width - 32, 32 }, button_text)) {
       spdlog::trace("Render clicked!");
 
-      if (camera_->rendering() && !camera_->complete()) {
-        camera_->cancel();
+      if (camera_->IsRendering() && !camera_->IsComplete()) {
+        camera_->Cancel();
       } else {
         restart_render();
       }
     }
 
-    EndScissorMode();
+    raylib::EndScissorMode();
   }
 
-  if (GuiButton({ (float)panel_x + panel_width - 20 - 4, (float)panel_y + 4, 20, 20 }, show_panel ? "X" : "O")) {
+  if (raylib::GuiButton({ (float)panel_x + panel_width - 20 - 4, (float)panel_y + 4, 20, 20 }, show_panel ? "X" : "O")) {
     spdlog::trace("Panel Close Clicked");
     show_panel = !show_panel;
-    enable_move = !show_panel && !camera_->rendering();
+    enable_move = !show_panel && !camera_->IsRendering();
   }
 
-  GuiStatusBar({ 0, screen_height - status_bar_height, screen_width, (float)status_bar_height }, status_text);
+  raylib::GuiStatusBar({ 0, screen_height - status_bar_height, screen_width, (float)status_bar_height }, status_text);
 
   static int selected_idx = 0;
   static bool active = 0;
-  if (GuiDropdownBox({20, 20, 256, 40}, "Hello world; Foo bar;Blah blah blah", &selected_idx, active)) {
+  if (raylib::GuiDropdownBox({20, 20, 256, 40}, "Hello world; Foo bar;Blah blah blah", &selected_idx, active)) {
     active = !active;
   }
 
-  DrawFPS(10, 10);
+  raylib::DrawFPS(10, 10);
 
-  EndDrawing();
+  raylib::EndDrawing();
 }
