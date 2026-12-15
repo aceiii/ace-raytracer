@@ -10,12 +10,8 @@ struct Colour {
   double b{};
   double a{};
 
-  inline Point3 ToPoint3() const {
-    return Point3{r, g, b};
-  }
-
-  inline Vec3 ToVec3() const {
-    return Vec3{r, g, b};
+  static Colour FromVec3(const Vec3& v) {
+    return Colour{v.x(), v.y(), v.z()};
   }
 
   static Colour Lerp(const Colour& start, const Colour& end, double between) {
@@ -27,12 +23,21 @@ struct Colour {
     };
   }
 
+  inline Point3 ToPoint3() const {
+    return Point3{r, g, b};
+  }
+
+  inline Vec3 ToVec3() const {
+    return Vec3{r, g, b};
+  }
+
+
   inline Colour LinearToGamma(double power) const {
     return Colour{
-      std::pow(r, 1 / power),
-      std::pow(g, 1 / power),
-      std::pow(b, 1 / power),
-      std::pow(a, 1 / power)
+      std::pow(r, 1.0 / power),
+      std::pow(g, 1.0 / power),
+      std::pow(b, 1.0 / power),
+      std::pow(a, 1.0 / power)
     };
   }
 
@@ -69,4 +74,19 @@ struct Colour {
     return Colour{r / scale, g / scale, b / scale, a / scale};
   }
 
+  inline Colour operator+(const Colour& c) const {
+    return Colour{r + c.r, g + c.g, b + c.b, a + c.a};
+  }
+
+  inline Colour& operator+=(const Colour& c) {
+    r += c.r;
+    g += c.g;
+    b += c.b;
+    a += c.a;
+    return *this;
+  }
+
+  inline Colour operator*(const Colour& c) const {
+    return Colour{r + c.r, g + c.g, b + c.b, a + c.a};
+  }
 };
