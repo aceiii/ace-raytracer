@@ -26,14 +26,14 @@ public:
     delete[] perm_z;
   }
 
-  double noise(const point3& p) const {
-    auto u = p.x() - floor(p.x());
-    auto v = p.y() - floor(p.y());
-    auto w = p.z() - floor(p.z());
+  double noise(const Point3& p) const {
+    auto u = p.x - floor(p.x);
+    auto v = p.y - floor(p.y);
+    auto w = p.z - floor(p.z);
 
-    auto i = static_cast<int>(floor(p.x()));
-    auto j = static_cast<int>(floor(p.y()));
-    auto k = static_cast<int>(floor(p.z()));
+    auto i = static_cast<int>(floor(p.x));
+    auto j = static_cast<int>(floor(p.y));
+    auto k = static_cast<int>(floor(p.z));
 
     Vec3 c[2][2][2];
 
@@ -52,15 +52,15 @@ public:
     return perlin_interp(c, u, v, w);
   }
 
-  double turb(const point3& p, int depth = 7) const {
-    auto accum = 0.0;
-    auto temp_p = p;
-    auto weight = 1.0;
+  double turb(const Point3& p, int depth = 7) const {
+    double accum = 0.0;
+    double weight = 1.0;
+    Vec3 temp_p = p.ToVec3();
 
     for (int i = 0; i < depth; i += 1) {
       accum += weight * noise(temp_p);
       weight *= 0.5;
-      temp_p *= 2;
+      temp_p *= 2.0;
     }
 
     return fabs(accum);

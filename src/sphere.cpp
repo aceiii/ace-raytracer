@@ -7,17 +7,17 @@
 using std::numbers::pi;
 
 
-sphere::sphere(point3 _center, double _radius, std::shared_ptr<material> _material)
+sphere::sphere(Point3 _center, double _radius, std::shared_ptr<material> _material)
     :center1(_center), radius(_radius), mat(_material)
 {
   auto rvec = Vec3(radius, radius, radius);
   bbox = aabb(center1 - rvec, center1 + rvec);
 
-  spdlog::trace("Creating sphere at ({:0.2f},{:0.2f},{:0.2f}) with radius {:0.2f}", center1.x(), center1.y(), center1.z(), radius);
+  spdlog::trace("Creating sphere at ({:0.2f},{:0.2f},{:0.2f}) with radius {:0.2f}", center1.x, center1.y, center1.z, radius);
   spdlog::trace("Creating bounding box from ({:0.2f},{:0.2f},{:0.2f}) to ({:0.2f},{:0.2f},{:0.2f})", bbox.x.min, bbox.y.min, bbox.z.min, bbox.x.max, bbox.y.max, bbox.z.max);
 }
 
-sphere::sphere(point3 _center1, point3 _center2, double _radius, std::shared_ptr<material> _material)
+sphere::sphere(Point3 _center1, Point3 _center2, double _radius, std::shared_ptr<material> _material)
     : center1(_center1), radius(_radius), mat(_material), is_moving(true)
 {
   auto rvec = Vec3(radius, radius, radius);
@@ -29,7 +29,7 @@ sphere::sphere(point3 _center1, point3 _center2, double _radius, std::shared_ptr
 }
 
 bool sphere::hit(const Ray& r, interval ray_t, hit_record& rec) const {
-  point3 center0 = is_moving ? sphere::center(r.GetTime()) : center1;
+  Point3 center0 = is_moving ? sphere::center(r.GetTime()) : center1;
   Vec3 oc = r.GetOrigin() - center0;
   auto a = r.GetDirection().GetLengthSquared();
   auto half_b = Vec3::Dot(oc, r.GetDirection());
@@ -65,7 +65,7 @@ aabb sphere::bounding_box() const {
   return bbox;
 }
 
-void sphere::get_sphere_uv(const point3& p, double& u, double& v) {
+void sphere::get_sphere_uv(const Point3& p, double& u, double& v) {
   // p: a given point on the sphere of radius one, centered at the origin
   // u: returned value [0, 1] of angle around the Y axis from X=-1
   // v: returned value [0, 1] of angle from Y=-1 to Y=+1
@@ -73,8 +73,8 @@ void sphere::get_sphere_uv(const point3& p, double& u, double& v) {
   //      <0 1 0> yields <0.50 1.00>      < 0 -1  0> yields <0.50 0.00>
   //      <0 0 1> yields <0.25 0.50>      < 0  0 -1> yields <0.75 0.50>
 
-  auto theta = acos(-p.y());
-  auto phi = atan2(-p.z(), p.x()) + pi;
+  auto theta = acos(-p.y);
+  auto phi = atan2(-p.z, p.x) + pi;
 
   u = phi / (2 * pi);
   v = theta / pi;

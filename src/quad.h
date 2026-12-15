@@ -10,12 +10,12 @@
 
 class quad : public hittable {
 public:
-  quad(const point3& _Q, const Vec3& _u, const Vec3& _v, std::shared_ptr<material> m)
+  quad(const Point3& _Q, const Vec3& _u, const Vec3& _v, std::shared_ptr<material> m)
     : Q(_Q), u(_u), v(_v), mat(m)
   {
-    auto n = Vec3::Cross(u, v);
+    Vec3 n = Vec3::Cross(u, v);
     normal = Vec3::UnitVector(n);
-    D = Vec3::Dot(normal, Q);
+    D = Vec3::Dot(normal, Q.ToVec3());
     w = n / Vec3::Dot(n, n);
 
     set_bounding_box();
@@ -38,14 +38,14 @@ public:
     }
 
     // return false if hit point parameter t is outside of ray interval
-    auto t = (D - Vec3::Dot(normal, r.GetOrigin())) / denom;
+    auto t = (D - Vec3::Dot(normal, r.GetOrigin().ToVec3())) / denom;
     if (!ray_t.contains(t)) {
       return false;
     }
 
     // determine if hit point lies within planar shape using plane coords
     auto intersection = r.at(t);
-    Vec3 planar_hitpt_vector = intersection - Q;
+    Vec3 planar_hitpt_vector = intersection.ToVec3() - Q.ToVec3();
     auto alpha = Vec3::Dot(w, Vec3::Cross(planar_hitpt_vector, v));
     auto beta = Vec3::Dot(w, Vec3::Cross(u, planar_hitpt_vector));
 
@@ -77,7 +77,7 @@ public:
   void draw(const DrawOptions& options) const override;
 
 private:
-  point3 Q;
+  Point3 Q;
   Vec3 u, v;
   std::shared_ptr<material> mat;
   aabb bbox;
@@ -86,22 +86,22 @@ private:
   Vec3 w;
 };
 
-inline std::shared_ptr<hittable_list> box(const point3& a, const point3& b, std::shared_ptr<material> mat) {
+inline std::shared_ptr<hittable_list> box(const Point3& a, const Point3& b, std::shared_ptr<material> mat) {
   auto sides = std::make_shared<hittable_list>();
 
-  auto min = point3(fmin(a.x(), b.x()), fmin(a.y(), b.y()), fmin(a.z(), b.z()));
-  auto max = point3(fmax(a.x(), b.x()), fmax(a.y(), b.y()), fmax(a.z(), b.z()));
+  auto min = Point3(std::max(a.x, b.x), std::min(a.y, b.y), std::min(a.z, b.z));
+  auto max = Point3(std::max(a.x, b.x), std::max(a.y, b.y), std::max(a.z, b.z));
 
-  auto dx = Vec3(max.x() - min.x(), 0, 0);
-  auto dy = Vec3(0, max.y() - min.y(), 0);
-  auto dz = Vec3(0, 0, max.z() - min.z());
+  auto dx = Vec3(max.x - min.x, 0, 0);
+  auto dy = Vec3(0, max.y - min.y, 0);
+  auto dz = Vec3(0, 0, max.z - min.z);
 
-  sides->add(std::make_shared<quad>(point3(min.x(), min.y(), max.z()),  dx,  dy, mat)); // front
-  sides->add(std::make_shared<quad>(point3(max.x(), min.y(), max.z()), -dz,  dy, mat)); // right
-  sides->add(std::make_shared<quad>(point3(max.x(), min.y(), min.z()), -dx,  dy, mat)); // back
-  sides->add(std::make_shared<quad>(point3(min.x(), min.y(), min.z()),  dz,  dy, mat)); // left
-  sides->add(std::make_shared<quad>(point3(min.x(), max.y(), max.z()),  dx, -dz, mat)); // top
-  sides->add(std::make_shared<quad>(point3(min.x(), min.y(), min.z()),  dx,  dz, mat)); // bottom
+  sides->add(std::make_shared<quad>(Point3(min.x, min.y, max.z),  dx,  dy, mat)); // front
+  sides->add(std::make_shared<quad>(Point3(max.x, min.y, max.z), -dz,  dy, mat)); // right
+  sides->add(std::make_shared<quad>(Point3(max.x, min.y, min.z), -dx,  dy, mat)); // back
+  sides->add(std::make_shared<quad>(Point3(min.x, min.y, min.z),  dz,  dy, mat)); // left
+  sides->add(std::make_shared<quad>(Point3(min.x, max.y, max.z),  dx, -dz, mat)); // top
+  sides->add(std::make_shared<quad>(Point3(min.x, min.y, min.z),  dx,  dz, mat)); // bottom
 
   return sides;
 }

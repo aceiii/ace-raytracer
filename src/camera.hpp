@@ -30,8 +30,8 @@ public:
     colour background;
 
     Angle vfov{90.0};
-    point3 lookfrom = point3(0, 0, -1); // center_ of Camera
-    point3 lookat = point3(0, 0, 0); // target
+    Point3 lookfrom = Point3(0, 0, -1); // center_ of Camera
+    Point3 lookat = Point3(0, 0, 0); // target
     Vec3 vup = Vec3(0, 1, 0); // Camera-relative "up" GetDirection
 
     Angle defocus_angle{0.0}; // variation of angle of rays through each pixel
@@ -47,12 +47,12 @@ public:
 private:
     colour RayColour(const Ray& r, int depth, const hittable& world) const;
     Ray GetRay(int i, int j) const;
-    point3 DefocusDiskSample() const;
+    Point3 DefocusDiskSample() const;
     Vec3 PixelSampleSquare() const;
 
     int     image_height_;
-    point3  center_;
-    point3  pixel00_loc_;
+    Point3  center_;
+    Point3  pixel00_loc_;
     Vec3    pixel_delta_u_;
     Vec3    pixel_delta_v_;
     Vec3    u_, v_, w_; // Camera frame basis vectors

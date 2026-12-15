@@ -171,7 +171,7 @@ Ray Camera::GetRay(int i, int j) const {
   return Ray(ray_origin, ray_direction, ray_time);
 }
 
-point3 Camera::DefocusDiskSample() const {
+Point3 Camera::DefocusDiskSample() const {
   // random point within defocus disk
   auto p = Vec3::RandomInUnitDisk();
   return center_ + (p[0] * defocus_disk_u_) + (p[1] * defocus_disk_v_);

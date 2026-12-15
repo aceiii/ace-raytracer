@@ -67,7 +67,7 @@ public:
         rec.p = r.at(rec.t);
 
         if (debugging) {
-            spdlog::trace("hit_distance = {:0.3f}, rec.t={:0.3f}, rec.p = ({:.2f},{:.2f},{:.2f})", hit_distance, rec.t, rec.p.x(), rec.p.y(), rec.p.z());
+            spdlog::trace("hit_distance = {:0.3f}, rec.t={:0.3f}, rec.p = ({:.2f},{:.2f},{:.2f})", hit_distance, rec.t, rec.p.x, rec.p.y, rec.p.z);
         }
 
         rec.normal = Vec3(1, 0, 0); // arbitrary

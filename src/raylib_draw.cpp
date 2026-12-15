@@ -50,10 +50,10 @@ void quad::draw(const DrawOptions& options) const {
   auto d = Q + u + v;
 
   Vector3 points[4] = {
-    { static_cast<float>(a.x()), static_cast<float>(a.y()), static_cast<float>(a.z()) },
-    { static_cast<float>(b.x()), static_cast<float>(b.y()), static_cast<float>(b.z()) },
-    { static_cast<float>(c.x()), static_cast<float>(c.y()), static_cast<float>(c.z()) },
-    { static_cast<float>(d.x()), static_cast<float>(d.y()), static_cast<float>(d.z()) },
+    { static_cast<float>(a.x), static_cast<float>(a.y), static_cast<float>(a.z) },
+    { static_cast<float>(b.x), static_cast<float>(b.y), static_cast<float>(b.z) },
+    { static_cast<float>(c.x), static_cast<float>(c.y), static_cast<float>(c.z) },
+    { static_cast<float>(d.x), static_cast<float>(d.y), static_cast<float>(d.z) },
   };
 
   DrawTriangleStrip3D(points, 4, col);
@@ -61,9 +61,9 @@ void quad::draw(const DrawOptions& options) const {
 
 void sphere::draw(const DrawOptions& options) const {
   raylib::Vector3 ctr {
-    static_cast<float>(center1.x()),
-    static_cast<float>(center1.y()),
-    static_cast<float>(center1. z())
+    static_cast<float>(center1.x),
+    static_cast<float>(center1.y),
+    static_cast<float>(center1.z)
   };
 
   auto c = mat->get_colour();

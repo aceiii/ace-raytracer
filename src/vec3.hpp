@@ -1,17 +1,17 @@
 #pragma once
 
-#include "random.hpp"
-
 #include <cmath>
 #include <iostream>
 
 
 class Vec3 {
 public:
-  double e[3];
+  double e[3] {0, 0, 0};
 
-  Vec3() : e{0,0,0} {}
+  Vec3() = default;
   Vec3(double e0, double e1, double e2): e{e0, e1, e2} {}
+  Vec3(const Vec3& v) = default;
+  ~Vec3() = default;
 
   inline double x() const { return e[0]; }
   inline double y() const { return e[1]; }

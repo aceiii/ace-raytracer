@@ -17,7 +17,7 @@ class material;
 
 class hit_record {
 public:
-    point3 p;
+    Point3 p;
     Vec3 normal;
     std::shared_ptr<material> mat;
     double t;
@@ -86,8 +86,8 @@ public:
     cos_theta = cos(radians);
     bbox = object->bounding_box();
 
-    point3 min(constants::infinity, constants::infinity, constants::infinity);
-    point3 max(-constants::infinity, -constants::infinity, -constants::infinity);
+    Point3 min(constants::infinity, constants::infinity, constants::infinity);
+    Point3 max(-constants::infinity, -constants::infinity, -constants::infinity);
 
     for (int i = 0; i < 2; i += 1) {
       for (int j = 0; j < 2; j += 1) {

@@ -13,7 +13,7 @@
 class texture {
 public:
   virtual ~texture() = default;
-  virtual colour value(double u, double v, const point3& p) const = 0;
+  virtual colour value(double u, double v, const Point3& p) const = 0;
 };
 
 class solid_colour : public texture {
@@ -21,7 +21,7 @@ public:
   solid_colour(colour c) : colour_value(c) {}
   solid_colour(double r, double g, double b) : solid_colour(colour(r, g, b)) {}
 
-  colour value(double u, double v, const point3& p) const override {
+  colour value(double u, double v, const Point3& p) const override {
     return colour_value;
   }
 
@@ -37,10 +37,10 @@ public:
   checker_texture(double _scale, colour c1, colour c2)
     : inv_scale(1.0 / _scale), even(std::make_shared<solid_colour>(c1)), odd(std::make_shared<solid_colour>(c2)) {}
 
-  colour value(double u, double v, const point3& p) const override {
-    auto x_int = static_cast<int>(std::floor(inv_scale * p.x()));
-    auto y_int = static_cast<int>(std::floor(inv_scale * p.y()));
-    auto z_int = static_cast<int>(std::floor(inv_scale * p.z()));
+  colour value(double u, double v, const Point3& p) const override {
+    auto x_int = static_cast<int>(std::floor(inv_scale * p.x));
+    auto y_int = static_cast<int>(std::floor(inv_scale * p.y));
+    auto z_int = static_cast<int>(std::floor(inv_scale * p.z));
 
     bool is_even = (x_int + y_int + z_int) % 2 == 0;
     return is_even ? even->value(u, v, p) : odd->value(u, v, p);
@@ -56,7 +56,7 @@ class image_texture : public texture {
 public:
   image_texture(const char* filename) : image(filename) {}
 
-  colour value(double u, double v, const point3& p) const override {
+  colour value(double u, double v, const Point3& p) const override {
     // if no texture data return solid cyan for debugging purposes
     if (image.height() <= 0) {
       return colour(0, 1, 1);
@@ -84,10 +84,10 @@ public:
 
   noise_texture(double sc) : scale(sc) {}
 
-  colour value(double u, double v, const point3& p) const override {
+  colour value(double u, double v, const Point3& p) const override {
     // return colour(1, 1, 1) * 0.5 * (1.0 + noise.noise(scale * p));
 
-    auto s = scale * p;
+    Vec3 s = scale * p.ToVec3();
     // return colour(1, 1, 1) * noise.turb(s);
     return colour(1, 1, 1) * 0.5 * (1 - sin(s.z() + 10 * noise.turb(s)));
   }

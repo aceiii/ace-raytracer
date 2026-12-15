@@ -19,7 +19,7 @@ class material {
 public:
   virtual ~material() = default;
 
-  virtual colour emitted(double u, double v, const point3& p) const {
+  virtual colour emitted(double u, double v, const Point3& p) const {
     return colour(0, 0, 0);
   }
 
@@ -35,7 +35,7 @@ public:
   lambertian(std::shared_ptr<texture> a) : albedo(a) {
     // sample colours from texture to generate a single averaged colour
     int samples = 1000;
-    point3 p(0, 0, 0);
+    Point3 p(0, 0, 0);
     for (int i = 0; i < samples; i += 1) {
       col = col + albedo->value(Random::Shared().NextDouble(0, 1), Random::Shared().NextDouble(0, 1), p);
     }
@@ -136,7 +136,7 @@ public:
       return false;
     }
 
-    colour emitted(double u, double v, const point3& p) const override {
+    colour emitted(double u, double v, const Point3& p) const override {
       return emit->value(u, v, p);
     }
 
@@ -151,7 +151,7 @@ private:
     void set_colour() {
       // sample colours from texture to generate a single averaged colour
       int samples = 1000;
-      point3 p(0, 0, 0);
+      Point3 p(0, 0, 0);
       for (int i = 0; i < samples; i += 1) {
         col = col + emit->value(Random::Shared().NextDouble(0, 1), Random::Shared().NextDouble(0, 1), p);
       }
@@ -169,7 +169,7 @@ public:
     isotropic(std::shared_ptr<texture> a) : albedo(a) {
       // sample colours from texture to generate a single averaged colour
       int samples = 1000;
-      point3 p(0, 0, 0);
+      Point3 p(0, 0, 0);
       for (int i = 0; i < samples; i += 1) {
           col = col + albedo->value(Random::Shared().NextDouble(0, 1), Random::Shared().NextDouble(0, 1), p);
       }

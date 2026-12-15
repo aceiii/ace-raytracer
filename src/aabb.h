@@ -16,7 +16,7 @@ public:
     aabb(const interval& ix, const interval& iy, const interval& iz)
         : x(ix), y(iy), z(iz) {}
 
-    aabb(const point3& a, const point3& b) {
+    aabb(const Point3& a, const Point3& b) {
         // treat input points are extremes for bounding box
         x = interval(fmin(a[0], b[0]), fmax(a[0], b[0]));
         y = interval(fmin(a[1], b[1]), fmax(a[1], b[1]));

@@ -114,8 +114,8 @@ bool Application::Initialize() {
   renderedTexture = raylib::LoadTextureFromImage(imgBlank);
 
   cam3d.fovy = camera_->vfov;
-  cam3d.position = utils::ToVector3(camera_->lookfrom);
-  cam3d.target = utils::ToVector3(camera_->lookat);
+  cam3d.position = utils::ToVector3(camera_->lookfrom.ToVec3());
+  cam3d.target = utils::ToVector3(camera_->lookat.ToVec3());
   cam3d.up = utils::ToVector3(camera_->vup);
   cam3d.projection = raylib::CAMERA_PERSPECTIVE;
 
