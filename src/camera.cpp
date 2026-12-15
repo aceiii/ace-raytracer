@@ -62,7 +62,7 @@ void Camera::Initialize() {
 void Camera::Render(const hittable& world, tf::Subflow& subflow, bitmap& out_bmp) {
   using namespace fmt;
 
-  timer GetTime;
+  timer time;
 
   spdlog::info("IsRendering scene...");
 
@@ -110,7 +110,7 @@ void Camera::Render(const hittable& world, tf::Subflow& subflow, bitmap& out_bmp
   }
 
   done_ = true;
-  auto diff = GetTime.duration<timer::milliseconds>();
+  auto diff = time.duration<timer::milliseconds>();
   spdlog::info("IsRendering completed in {}", format(fg(color::aqua), "{:.2f}ms", diff));
 }
 
