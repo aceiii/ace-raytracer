@@ -8,16 +8,9 @@ struct Point3 {
   double y{};
   double z{};
 
-  Point3(double x = 0.0, double y = 0.0, double z = 0.0)
-    : x{x}, y{y}, z{z}
-  {}
-
-  Point3(const Point3&) = default;
-  ~Point3() = default;
-
-  Point3(const Vec3& v)
-    : x{v.e[0]}, y{v.e[1]}, z{v.e[2]}
-  {}
+  static Point3 FromVec3(const Vec3& v) {
+    return Point3{v.x(), v.y(), v.z()};
+  }
 
   inline Vec3 ToVec3() const {
     return Vec3{x, y, z};
