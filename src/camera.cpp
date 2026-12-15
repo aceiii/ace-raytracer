@@ -1,7 +1,6 @@
 #include "camera.hpp"
-#include "random.hpp"
-
 #include "constants.hpp"
+#include "random.hpp"
 #include "vec3.hpp"
 
 #include "colour.h"
@@ -78,9 +77,7 @@ void Camera::Render(const hittable& world, tf::Subflow& subflow, bitmap& out_bmp
     }
   }
 
-  std::random_device rd;
-  std::mt19937 g(rd());
-  std::shuffle(chunks.begin(), chunks.end(), g);
+  Random::Shared().Shuffle(chunks);
 
   for (auto& curr_chunk : chunks) {
     for (int y = curr_chunk.y1; y < curr_chunk.y2 && !stopped_; y += 1) {
