@@ -66,12 +66,12 @@ inline Vec3 RandomInUnitSphere() {
   }
 }
 
-inline Vec3 random_UnitVector() {
+inline Vec3 RandomInUnitVector() {
   return UnitVector(RandomInUnitSphere());
 }
 
 inline Vec3 RandomOnHemisphere(const Vec3& normal) {
-  Vec3 on_unit_sphere = random_UnitVector();
+  Vec3 on_unit_sphere = RandomInUnitVector();
   if (Dot(on_unit_sphere, normal) > 0.0) {
     return on_unit_sphere;
   }

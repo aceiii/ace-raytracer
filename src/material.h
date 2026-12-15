@@ -47,7 +47,7 @@ public:
   bool scatter(const Ray& r_in, const hit_record& rec, colour &attenuation, Ray& scattered) const override {
     using namespace utils::vec3;
 
-    auto scatter_direction = rec.normal + utils::vec3::random_UnitVector();
+    auto scatter_direction = rec.normal + utils::vec3::RandomInUnitVector();
 
     // prevent issues when normal and random vector from being opposites otherwise bad happens
     if (scatter_direction.IsNearZero()) {
@@ -186,7 +186,7 @@ public:
     }
 
     bool scatter(const Ray& r_in, const hit_record& rec, colour& attenuation, Ray& scattered) const override {
-      scattered = Ray(rec.p, utils::vec3::random_UnitVector(), r_in.GetTime());
+      scattered = Ray(rec.p, utils::vec3::RandomInUnitVector(), r_in.GetTime());
       attenuation = albedo->value(rec.u, rec.v, rec.p);
       return true;
     }
