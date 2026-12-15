@@ -1,7 +1,8 @@
 #ifndef __PERLIN_H__
 #define __PERLIN_H__
 
-#include "rtweekend.h"
+#include "random.hpp"
+
 #include "vec3.hpp"
 #include "vec3_utils.hpp"
 
@@ -86,7 +87,7 @@ private:
 
   static void permute(int* p, int n) {
     for (int i = n-1; i > 0; i -= 1) {
-      int target = random_integer(0, i);
+      int target = Random::Shared().NextInt(0, i);
       int tmp = p[i];
       p[i] = p[target];
       p[target] = tmp;

@@ -2,9 +2,9 @@
 #define __QUAD_H__
 
 #include "point3.hpp"
+#include "random.hpp"
 #include "vec3_utils.hpp"
 
-#include "rtweekend.h"
 #include "hittable.h"
 #include "hittable_list.h"
 

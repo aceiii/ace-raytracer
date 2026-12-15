@@ -1,7 +1,8 @@
 #ifndef __BHV_H__
 #define __BHV_H__
 
-#include "rtweekend.h"
+#include "random.hpp"
+
 #include "hittable.h"
 #include "hittable_list.h"
 
@@ -17,7 +18,7 @@ public:
 
         auto objects = src_objects; // create modifiable array of source objects
 
-        int axis = random_integer(0, 2);
+        int axis = Random::Shared().NextInt(0, 2);
         auto comparator = (axis == 0) ? box_x_compare
                         : (axis == 1) ? box_y_compare
                                       : box_z_compare;

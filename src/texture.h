@@ -1,9 +1,9 @@
 #ifndef __TEXTURE_H__
 #define __TEXTURE_H__
 
+#include "random.hpp"
 #include "vec3_utils.hpp"
 
-#include "rtweekend.h"
 #include "colour.h"
 #include "vec3.hpp"
 #include "perlin.h"

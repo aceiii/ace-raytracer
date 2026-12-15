@@ -3,8 +3,8 @@
 
 #include "ray.hpp"
 #include "point3.hpp"
+#include "random.hpp"
 
-#include "rtweekend.h"
 #include "colour.h"
 #include "hittable.h"
 #include "texture.h"
@@ -39,7 +39,7 @@ public:
     int samples = 1000;
     point3 p(0, 0, 0);
     for (int i = 0; i < samples; i += 1) {
-      col = col + albedo->value(random_double(0, 1), random_double(0, 1), p);
+      col = col + albedo->value(Random::Shared().NextDouble(0, 1), Random::Shared().NextDouble(0, 1), p);
     }
     col = col / samples;
   }
@@ -105,7 +105,7 @@ public:
     bool cannot_refract = refraction_ratio * sin_theta > 1.0;
     Vec3 direction;
 
-    if (cannot_refract || reflectance(cos_theta, refraction_ratio) > random_double()) {
+    if (cannot_refract || reflectance(cos_theta, refraction_ratio) > Random::Shared().NextDouble()) {
       direction = utils::vec3::Reflect(unit_direction, rec.normal);
     } else {
       direction = utils::vec3::Refract(unit_direction, rec.normal, refraction_ratio);
@@ -161,7 +161,7 @@ private:
       int samples = 1000;
       point3 p(0, 0, 0);
       for (int i = 0; i < samples; i += 1) {
-        col = col + emit->value(random_double(0, 1), random_double(0, 1), p);
+        col = col + emit->value(Random::Shared().NextDouble(0, 1), Random::Shared().NextDouble(0, 1), p);
       }
       col = colour(
         std::clamp(col.x() / static_cast<double>(samples), 0.0, 1.0),
@@ -180,7 +180,7 @@ public:
       int samples = 1000;
       point3 p(0, 0, 0);
       for (int i = 0; i < samples; i += 1) {
-          col = col + albedo->value(random_double(0, 1), random_double(0, 1), p);
+          col = col + albedo->value(Random::Shared().NextDouble(0, 1), Random::Shared().NextDouble(0, 1), p);
       }
       col = col / samples;
     }

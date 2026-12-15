@@ -50,7 +50,7 @@ inline Vec3 UnitVector(Vec3 v) {
 
 inline Vec3 RandomInUnitDisk() {
   while (true) {
-    auto p = Vec3(random_double(-1, 1), random_double(-1, 1), 0);
+    auto p = Vec3(Random::Shared().NextDouble(-1, 1), Random::Shared().NextDouble(-1, 1), 0);
     if (p.GetLengthSquared() < 1) {
       return p;
     }

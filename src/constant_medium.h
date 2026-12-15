@@ -1,8 +1,9 @@
 #ifndef __CONSTANT_MEDIUM_H__
 #define __CONSTANT_MEDIUM_H__
 
+#include "random.hpp"
+
 #include "constants.hpp"
-#include "rtweekend.h"
 #include "hittable.h"
 #include "material.h"
 #include "texture.h"
@@ -23,7 +24,7 @@ public:
     bool hit(const Ray& r, interval ray_t, hit_record& rec) const override {
         // print samples when debugging when enableDebug set to true
         const bool enableDebug = false;
-        const bool debugging = enableDebug && random_double() < 0.00001;
+        const bool debugging = enableDebug && Random::Shared().NextDouble() < 0.00001;
 
         hit_record rec1, rec2;
 
@@ -56,7 +57,7 @@ public:
 
         auto ray_length = r.GetDirection().GetLength();
         auto distance_inside_boundary = (rec2.t - rec1.t) * ray_length;
-        auto hit_distance = neg_inv_density * log(random_double());
+        auto hit_distance = neg_inv_density * log(Random::Shared().NextDouble());
 
         if (hit_distance > distance_inside_boundary) {
             return false;

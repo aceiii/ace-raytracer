@@ -4,7 +4,6 @@
 #include "vec3.hpp"
 #include "vec3_utils.hpp"
 
-#include "rtweekend.h"
 #include "colour.h"
 #include "hittable.h"
 #include "material.h"

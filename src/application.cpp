@@ -1,5 +1,6 @@
 #include "application.hpp"
 #include "draw_options.hpp"
+#include "random.hpp"
 #include "raylib.hpp"
 #include "scenes.hpp"
 #include "utils.hpp"
@@ -10,7 +11,6 @@
 #include "hittable_list.h"
 #include "material.h"
 #include "quad.h"
-#include "rtweekend.h"
 #include "sphere.h"
 #include "texture.h"
 

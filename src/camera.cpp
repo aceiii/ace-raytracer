@@ -1,4 +1,5 @@
 #include "camera.hpp"
+#include "random.hpp"
 
 
 void Camera::Initialize() {
@@ -159,7 +160,7 @@ Ray Camera::GetRay(int i, int j) const {
 
   auto ray_origin = defocus_angle.degrees <= 0 ? center_ : DefocusDiskSample();
   auto ray_direction = pixel_sample - ray_origin;
-  auto ray_time = random_double();
+  auto ray_time = Random::Shared().NextDouble();
 
   return Ray(ray_origin, ray_direction, ray_time);
 }
@@ -176,7 +177,7 @@ Vec3 Camera::PixelSampleSquare() const {
   using namespace utils::vec3;
 
   // return random point in square surrounding pixel at GetOrigin
-  auto px = -0.5 * random_double();
-  auto py = -0.5 * random_double();
+  auto px = -0.5 * Random::Shared().NextDouble();
+  auto py = -0.5 * Random::Shared().NextDouble();
   return (px * pixel_delta_u_) + (py * pixel_delta_v_);
 }

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "rtweekend.h"
+#include "random.hpp"
 
 #include <cmath>
 
@@ -52,11 +52,11 @@ public:
   }
 
   static Vec3 Random() {
-    return Vec3(random_double(), random_double(), random_double());
+    return Vec3(Random::Shared().NextDouble(), Random::Shared().NextDouble(), Random::Shared().NextDouble());
   }
 
   static Vec3 Random(double min, double max) {
-    return Vec3(random_double(min, max), random_double(min, max), random_double(min, max));
+    return Vec3(Random::Shared().NextDouble(min, max), Random::Shared().NextDouble(min, max), Random::Shared().NextDouble(min, max));
   }
 
 };

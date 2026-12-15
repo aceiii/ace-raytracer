@@ -1,11 +1,11 @@
 #include "draw_options.hpp"
 #include "raylib.hpp"
 
+#include "random.hpp"
 #include "ray.hpp"
 #include "vec3.hpp"
 #include "vec3_utils.hpp"
 
-#include "rtweekend.h"
 #include "bvh.h"
 #include "constant_medium.h"
 #include "hittable.h"
