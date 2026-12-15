@@ -3,7 +3,6 @@
 
 #include "ray.hpp"
 #include "point3.hpp"
-#include "vec3_utils.hpp"
 
 #include "interval.h"
 #include "aabb.h"
@@ -30,7 +29,7 @@ public:
       // Sets the hit record normal vector
       // NOTE: the parameter `outward_normal` is assumed to have unit length
 
-      front_face = utils::vec3::Dot(r.GetDirection(), outward_normal) < 0;
+      front_face = Vec3::Dot(r.GetDirection(), outward_normal) < 0;
       normal = front_face ? outward_normal : -outward_normal;
     }
 };
@@ -54,8 +53,6 @@ public:
   }
 
   bool hit(const Ray& r, interval ray_t, hit_record& rec) const override {
-    using namespace utils::vec3;
-
     // move ray backwards by offset
     Ray offset_r(r.GetOrigin() - offset, r.GetDirection(), r.GetTime());
 

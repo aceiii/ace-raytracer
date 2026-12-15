@@ -2,7 +2,6 @@
 
 #include "point3.hpp"
 #include "vec3.hpp"
-#include "vec3_utils.hpp"
 
 
 class Ray {
@@ -21,7 +20,6 @@ public:
   inline double GetTime() const { return time_; }
 
   inline point3 at(double t) const {
-    using namespace utils::vec3;
     return origin_ + t * direction_;
   }
 

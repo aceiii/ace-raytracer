@@ -2,7 +2,6 @@
 #define __TEXTURE_H__
 
 #include "random.hpp"
-#include "vec3_utils.hpp"
 
 #include "colour.h"
 #include "vec3.hpp"
@@ -86,8 +85,6 @@ public:
   noise_texture(double sc) : scale(sc) {}
 
   colour value(double u, double v, const point3& p) const override {
-    using namespace utils::vec3;
-
     // return colour(1, 1, 1) * 0.5 * (1.0 + noise.noise(scale * p));
 
     auto s = scale * p;

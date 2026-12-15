@@ -3,7 +3,6 @@
 
 #include "point3.hpp"
 #include "random.hpp"
-#include "vec3_utils.hpp"
 
 #include "hittable.h"
 #include "hittable_list.h"
@@ -14,17 +13,15 @@ public:
   quad(const point3& _Q, const Vec3& _u, const Vec3& _v, std::shared_ptr<material> m)
     : Q(_Q), u(_u), v(_v), mat(m)
   {
-    using namespace utils::vec3;
-    auto n = utils::vec3::Cross(u, v);
-    normal = utils::vec3::UnitVector(n);
-    D = utils::vec3::Dot(normal, Q);
-    w = n / utils::vec3::Dot(n, n);
+    auto n = Vec3::Cross(u, v);
+    normal = Vec3::UnitVector(n);
+    D = Vec3::Dot(normal, Q);
+    w = n / Vec3::Dot(n, n);
 
     set_bounding_box();
   }
 
   virtual void set_bounding_box() {
-    using namespace utils::vec3;
     bbox = aabb(Q, Q + u + v).pad();
   }
 
@@ -33,9 +30,7 @@ public:
   }
 
   bool hit(const Ray&r, interval ray_t, hit_record& rec) const override {
-    using namespace utils::vec3;
-
-    auto denom = utils::vec3::Dot(normal, r.GetDirection());
+    auto denom = Vec3::Dot(normal, r.GetDirection());
 
     // no hit if ray is parallel to plane
     if (fabs(denom) < 1e-8) {
@@ -43,7 +38,7 @@ public:
     }
 
     // return false if hit point parameter t is outside of ray interval
-    auto t = (D - utils::vec3::Dot(normal, r.GetOrigin())) / denom;
+    auto t = (D - Vec3::Dot(normal, r.GetOrigin())) / denom;
     if (!ray_t.contains(t)) {
       return false;
     }
@@ -51,8 +46,8 @@ public:
     // determine if hit point lies within planar shape using plane coords
     auto intersection = r.at(t);
     Vec3 planar_hitpt_vector = intersection - Q;
-    auto alpha = utils::vec3::Dot(w, utils::vec3::Cross(planar_hitpt_vector, v));
-    auto beta = utils::vec3::Dot(w, utils::vec3::Cross(u, planar_hitpt_vector));
+    auto alpha = Vec3::Dot(w, Vec3::Cross(planar_hitpt_vector, v));
+    auto beta = Vec3::Dot(w, Vec3::Cross(u, planar_hitpt_vector));
 
     if (!is_interior(alpha, beta, rec)) {
       return false;

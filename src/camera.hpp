@@ -1,19 +1,11 @@
 #pragma once
 
-#include "constants.hpp"
 #include "vec3.hpp"
-#include "vec3_utils.hpp"
 
 #include "colour.h"
 #include "hittable.h"
-#include "material.h"
 #include "bitmap.h"
-#include "timing.h"
 
-#include <thread>
-#include <memory>
-#include <spdlog/spdlog.h>
-#include <spdlog/fmt/bundled/color.h>
 #include <taskflow/taskflow.hpp>
 
 

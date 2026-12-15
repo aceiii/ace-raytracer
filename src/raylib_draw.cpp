@@ -4,7 +4,6 @@
 #include "random.hpp"
 #include "ray.hpp"
 #include "vec3.hpp"
-#include "vec3_utils.hpp"
 
 #include "bvh.h"
 #include "constant_medium.h"
@@ -36,8 +35,6 @@ void bvh_node::draw(const DrawOptions& options) const {
 }
 
 void quad::draw(const DrawOptions& options) const {
-  using namespace utils::vec3;
-
   auto mat_col = mat->get_colour();
 
   raylib::Color col {

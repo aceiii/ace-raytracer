@@ -1,10 +1,23 @@
 #include "camera.hpp"
 #include "random.hpp"
 
+#include "constants.hpp"
+#include "vec3.hpp"
+
+#include "colour.h"
+#include "hittable.h"
+#include "material.h"
+#include "bitmap.h"
+#include "timing.h"
+
+#include <thread>
+#include <memory>
+#include <spdlog/spdlog.h>
+#include <spdlog/fmt/bundled/color.h>
+
 
 void Camera::Initialize() {
   using namespace fmt;
-  using namespace utils::vec3;
 
   spdlog::info("Initializing Camera:");
 
@@ -21,9 +34,9 @@ void Camera::Initialize() {
   auto viewport_width = viewport_height * (static_cast<double>(image_width) / image_height_);
 
   // calculate basis vectors for Camera
-  w_ = UnitVector(lookfrom - lookat); // opposite GetDirection of lookat
-  u_ = UnitVector(Cross(vup, w_)); // Camera right vector
-  v_ = Cross(w_, u_); // Camera up vector
+  w_ = Vec3::UnitVector(lookfrom - lookat); // opposite GetDirection of lookat
+  u_ = Vec3::UnitVector(Vec3::Cross(vup, w_)); // Camera right vector
+  v_ = Vec3::Cross(w_, u_); // Camera up vector
 
   // Vectors across and down the viewport edges
   Vec3 viewport_u = viewport_width * u_;
@@ -122,8 +135,6 @@ Dimensions Camera::GetImageDimensions() const {
 }
 
 colour Camera::RayColour(const Ray& r, int depth, const hittable& world) const {
-  using namespace utils::vec3;
-
   hit_record rec;
 
   // no more bounces, no more light
@@ -150,8 +161,6 @@ colour Camera::RayColour(const Ray& r, int depth, const hittable& world) const {
 }
 
 Ray Camera::GetRay(int i, int j) const {
-  using namespace utils::vec3;
-
   // get randomly sampled Camera ray for pixel at location i,j
   // originate from Camera defocus disk
 
@@ -166,16 +175,12 @@ Ray Camera::GetRay(int i, int j) const {
 }
 
 point3 Camera::DefocusDiskSample() const {
-  using namespace utils::vec3;
-
   // random point within defocus disk
-  auto p = utils::vec3::RandomInUnitDisk();
+  auto p = Vec3::RandomInUnitDisk();
   return center_ + (p[0] * defocus_disk_u_) + (p[1] * defocus_disk_v_);
 }
 
 Vec3 Camera::PixelSampleSquare() const {
-  using namespace utils::vec3;
-
   // return random point in square surrounding pixel at GetOrigin
   auto px = -0.5 * Random::Shared().NextDouble();
   auto py = -0.5 * Random::Shared().NextDouble();

@@ -33,8 +33,6 @@ class lambertian : public material {
 public:
   lambertian(const colour& a) : albedo(std::make_shared<solid_colour>(a)), col(a) {}
   lambertian(std::shared_ptr<texture> a) : albedo(a) {
-    using namespace utils::vec3;
-
     // sample colours from texture to generate a single averaged colour
     int samples = 1000;
     point3 p(0, 0, 0);
@@ -45,9 +43,7 @@ public:
   }
 
   bool scatter(const Ray& r_in, const hit_record& rec, colour &attenuation, Ray& scattered) const override {
-    using namespace utils::vec3;
-
-    auto scatter_direction = rec.normal + utils::vec3::RandomInUnitVector();
+    auto scatter_direction = rec.normal + Vec3::RandomInUnitVector();
 
     // prevent issues when normal and random vector from being opposites otherwise bad happens
     if (scatter_direction.IsNearZero()) {
@@ -73,12 +69,10 @@ public:
   metal(const colour& a, double f): albedo(a), fuzz(f < 1 ? f : 1) {};
 
   bool scatter(const Ray& r_in, const hit_record& rec, colour& attenuation, Ray& scattered) const override {
-    using namespace utils::vec3;
-
-    auto reflected = utils::vec3::Reflect(utils::vec3::UnitVector(r_in.GetDirection()), rec.normal);
-    scattered = Ray(rec.p, reflected + fuzz * utils::vec3::RandomInUnitSphere(), r_in.GetTime());
+    auto reflected = Vec3::Reflect(Vec3::UnitVector(r_in.GetDirection()), rec.normal);
+    scattered = Ray(rec.p, reflected + fuzz * Vec3::RandomInUnitSphere(), r_in.GetTime());
     attenuation = albedo;
-    return utils::vec3::Dot(scattered.GetDirection(), rec.normal) > 0;
+    return Vec3::Dot(scattered.GetDirection(), rec.normal) > 0;
   }
 
   colour get_colour() const override {
@@ -98,17 +92,17 @@ public:
     attenuation = colour(1.0, 1.0, 1.0);
     double refraction_ratio = rec.front_face ? (1.0 /ir) : ir;
 
-    Vec3 unit_direction = utils::vec3::UnitVector(r_in.GetDirection());
-    double cos_theta = fmin(utils::vec3::Dot(-unit_direction, rec.normal), 1.0);
+    Vec3 unit_direction = Vec3::UnitVector(r_in.GetDirection());
+    double cos_theta = fmin(Vec3::Dot(-unit_direction, rec.normal), 1.0);
     double sin_theta = sqrt(1.0 - cos_theta * cos_theta);
 
     bool cannot_refract = refraction_ratio * sin_theta > 1.0;
     Vec3 direction;
 
     if (cannot_refract || reflectance(cos_theta, refraction_ratio) > Random::Shared().NextDouble()) {
-      direction = utils::vec3::Reflect(unit_direction, rec.normal);
+      direction = Vec3::Reflect(unit_direction, rec.normal);
     } else {
-      direction = utils::vec3::Refract(unit_direction, rec.normal, refraction_ratio);
+      direction = Vec3::Refract(unit_direction, rec.normal, refraction_ratio);
     }
 
     scattered = Ray(rec.p, direction, r_in.GetTime());
@@ -155,8 +149,6 @@ private:
     colour col;
 
     void set_colour() {
-      using namespace utils::vec3;
-
       // sample colours from texture to generate a single averaged colour
       int samples = 1000;
       point3 p(0, 0, 0);
@@ -175,7 +167,6 @@ class isotropic : public material {
 public:
     isotropic(colour c) : albedo(std::make_shared<solid_colour>(c)), col(c) {}
     isotropic(std::shared_ptr<texture> a) : albedo(a) {
-      using namespace utils::vec3;
       // sample colours from texture to generate a single averaged colour
       int samples = 1000;
       point3 p(0, 0, 0);
@@ -186,7 +177,7 @@ public:
     }
 
     bool scatter(const Ray& r_in, const hit_record& rec, colour& attenuation, Ray& scattered) const override {
-      scattered = Ray(rec.p, utils::vec3::RandomInUnitVector(), r_in.GetTime());
+      scattered = Ray(rec.p, Vec3::RandomInUnitVector(), r_in.GetTime());
       attenuation = albedo->value(rec.u, rec.v, rec.p);
       return true;
     }

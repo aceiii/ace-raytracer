@@ -10,8 +10,6 @@ using std::numbers::pi;
 sphere::sphere(point3 _center, double _radius, std::shared_ptr<material> _material)
     :center1(_center), radius(_radius), mat(_material)
 {
-  using namespace utils::vec3;
-
   auto rvec = Vec3(radius, radius, radius);
   bbox = aabb(center1 - rvec, center1 + rvec);
 
@@ -22,7 +20,6 @@ sphere::sphere(point3 _center, double _radius, std::shared_ptr<material> _materi
 sphere::sphere(point3 _center1, point3 _center2, double _radius, std::shared_ptr<material> _material)
     : center1(_center1), radius(_radius), mat(_material), is_moving(true)
 {
-  using namespace utils::vec3;
   auto rvec = Vec3(radius, radius, radius);
   aabb box1(_center1 - rvec, _center1 + rvec);
   aabb box2(_center2 - rvec, _center2 + rvec);
@@ -32,12 +29,10 @@ sphere::sphere(point3 _center1, point3 _center2, double _radius, std::shared_ptr
 }
 
 bool sphere::hit(const Ray& r, interval ray_t, hit_record& rec) const {
-  using namespace utils::vec3;
-
   point3 center0 = is_moving ? sphere::center(r.GetTime()) : center1;
   Vec3 oc = r.GetOrigin() - center0;
   auto a = r.GetDirection().GetLengthSquared();
-  auto half_b = utils::vec3::Dot(oc, r.GetDirection());
+  auto half_b = Vec3::Dot(oc, r.GetDirection());
   auto c = oc.GetLengthSquared() - radius * radius;
 
   auto discriminant = half_b * half_b - a * c;

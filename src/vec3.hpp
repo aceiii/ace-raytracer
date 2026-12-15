@@ -3,6 +3,7 @@
 #include "random.hpp"
 
 #include <cmath>
+#include <iostream>
 
 
 class Vec3 {
@@ -51,12 +52,44 @@ public:
     return (fabs(e[0]) < s) && (fabs(e[1]) < s) && (fabs(e[2]) < s);
   }
 
-  static Vec3 Random() {
-    return Vec3(Random::Shared().NextDouble(), Random::Shared().NextDouble(), Random::Shared().NextDouble());
-  }
-
-  static Vec3 Random(double min, double max) {
-    return Vec3(Random::Shared().NextDouble(min, max), Random::Shared().NextDouble(min, max), Random::Shared().NextDouble(min, max));
-  }
+  static double Dot(const Vec3& u, const Vec3& v);
+  static Vec3 Cross(const Vec3& u, const Vec3& v);
+  static Vec3 UnitVector(const Vec3& v);
+  static Vec3 Random();
+  static Vec3 Random(double min, double max);
+  static Vec3 RandomInUnitDisk();
+  static Vec3 RandomInUnitSphere();
+  static Vec3 RandomInUnitVector();
+  static Vec3 RandomOnHemisphere(const Vec3& normal);
+  static Vec3 Reflect(const Vec3& v, const Vec3& n);
+  static Vec3 Refract(const Vec3& uv, const Vec3& n, double refraction_ratio);
 
 };
+
+inline std::ostream& operator<<(std::ostream &out, const Vec3& v) {
+  return out << v.e[0] << ' ' << v.e[1] << ' ' << v.e[2];
+}
+
+inline Vec3 operator+(const Vec3& u, const Vec3& v) {
+  return Vec3(u.e[0] + v.e[0], u.e[1] + v.e[1], u.e[2] + v.e[2]);
+}
+
+inline Vec3 operator-(const Vec3& u, const Vec3& v) {
+  return Vec3(u.e[0] - v.e[0], u.e[1] - v.e[1], u.e[2] - v.e[2]);
+}
+
+inline Vec3 operator*(const Vec3& u, const Vec3& v) {
+  return Vec3(u.e[0] * v.e[0], u.e[1] * v.e[1], u.e[2] * v.e[2]);
+}
+
+inline Vec3 operator*(double t, const Vec3& v) {
+  return Vec3(t * v.e[0], t * v.e[1], t * v.e[2]);
+}
+
+inline Vec3 operator*(const Vec3& v, double t) {
+  return t * v;
+}
+
+inline Vec3 operator/(const Vec3& v, double t) {
+  return (1/t) * v;
+}

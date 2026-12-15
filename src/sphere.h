@@ -29,7 +29,6 @@ private:
     aabb bbox;
 
     inline point3 center(double time) const {
-      using namespace utils::vec3;
       return center1 + time * center_vec;
     }
 

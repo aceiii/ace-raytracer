@@ -1,7 +1,6 @@
 #include "scenes.hpp"
 #include "point3.hpp"
 #include "vec3.hpp"
-#include "vec3_utils.hpp"
 
 #include "bvh.h"
 #include "quad.h"
@@ -16,8 +15,6 @@ using namespace std::string_literals;
 
 
 SceneInfo RandomSpheres() {
-  using namespace utils::vec3;
-
   hittable_list world;
 
   auto checker = std::make_shared<checker_texture>(0.32, colour(0.2, 0.3, 0.1), colour(0.9, 0.9, 0.9));
@@ -255,8 +252,6 @@ SceneInfo CornellSmoke() {
 }
 
 SceneInfo FinalScene() {
-  using namespace utils::vec3;
-
   SceneInfo scene;
 
   hittable_list boxes1;
