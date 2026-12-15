@@ -159,7 +159,7 @@ colour Camera::RayColour(const Ray& r, int depth, const hittable& world) const {
   }
 
   // if ray hits nothing, return background colour
-  if (!world.hit(r, interval(0.001, constants::infinity), rec)) {
+  if (!world.hit(r, interval(0.001, constants::kInfinity), rec)) {
     return background;
   }
 
