@@ -89,7 +89,7 @@ public:
 
     Vec3 s = scale * p.ToVec3();
     // return colour(1, 1, 1) * noise.turb(s);
-    return colour(1, 1, 1) * 0.5 * (1 - sin(s.z() + 10 * noise.turb(s)));
+    return colour(1, 1, 1) * 0.5 * (1 - sin(s.z() + 10 * noise.turb(Point3::FromVec3(s))));
   }
 
 private:

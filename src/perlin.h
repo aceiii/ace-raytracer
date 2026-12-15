@@ -58,7 +58,7 @@ public:
     Vec3 temp_p = p.ToVec3();
 
     for (int i = 0; i < depth; i += 1) {
-      accum += weight * noise(temp_p);
+      accum += weight * noise(Point3::FromVec3(temp_p));
       weight *= 0.5;
       temp_p *= 2.0;
     }

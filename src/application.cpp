@@ -93,8 +93,8 @@ bool Application::Initialize() {
   executor_ = std::make_unique<tf::Executor>(config_.num_threads);
 
   taskflow_.emplace([this](tf::Subflow& subflow) {
-    camera_->lookat = utils::FromVector3(cam3d.target);
-    camera_->lookfrom = utils::FromVector3(cam3d.position);
+    camera_->lookat = Point3::FromVec3(utils::FromVector3(cam3d.target));
+    camera_->lookfrom = Point3::FromVec3(utils::FromVector3(cam3d.position));
     camera_->vup = utils::FromVector3(cam3d.up);
     camera_->vfov = cam3d.fovy;
     camera_->samples_per_pixel = static_cast<int>(samples);

@@ -302,7 +302,7 @@ SceneInfo FinalScene() {
   auto white = std::make_shared<lambertian>(colour(0.73, 0.73, 0.73));
   int ns = 1000;
   for (int j = 0; j < ns; j += 1) {
-    boxes2.add(std::make_shared<sphere>(Point3{Vec3::Random(0, 165)}, 10, white));
+    boxes2.add(std::make_shared<sphere>(Point3::FromVec3(Vec3::Random(0, 165)), 10, white));
   }
 
   scene.world.add(std::make_shared<translate>(std::make_shared<rotate_y>(std::make_shared<bvh_node>(boxes2), Angle{15.0}), Vec3(-100, 270, 395)));
