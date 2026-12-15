@@ -1,4 +1,5 @@
 #include "camera.hpp"
+#include "colour.hpp"
 #include "constants.hpp"
 #include "random.hpp"
 #include "vec3.hpp"
@@ -14,6 +15,21 @@
 #include <spdlog/spdlog.h>
 #include <spdlog/fmt/bundled/color.h>
 
+
+static void WritePixel(Pixel &out, const Colour& col, int samples_per_pixel) {
+  static double power = 2.2;
+
+  double scale = 1.0 / samples_per_pixel;
+
+  Colour linear = (col * scale).LinearToGamma(power);
+
+  static const interval intensity(0.0, 0.99999);
+
+  out.r = static_cast<int>(256 * intensity.clamp(linear.r));
+  out.g = static_cast<int>(256 * intensity.clamp(linear.g));
+  out.b = static_cast<int>(256 * intensity.clamp(linear.b));
+  out.a = 255;
+}
 
 void Camera::Initialize() {
   using namespace fmt;
@@ -96,7 +112,10 @@ void Camera::Render(const hittable& world, tf::Subflow& subflow, bitmap& out_bmp
           }
 
           Pixel& px = out_bmp.pixel_at(x, y);
-          write_colour(px, pixel_colour, samples_per_pixel);
+
+          Colour col{pixel_colour.x(), pixel_colour.y(), pixel_colour.z()};
+
+          WritePixel(px, col, samples_per_pixel);
           spdlog::trace("output pixel at ({}, {}) -> ({}, {}, {})", x, y, px.r, px.g, px.b);
         });
       }

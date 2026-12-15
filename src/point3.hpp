@@ -3,8 +3,7 @@
 #include "vec3.hpp"
 
 
-class Point3 {
-public:
+struct Point3 {
   double x{};
   double y{};
   double z{};

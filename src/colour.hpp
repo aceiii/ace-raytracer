@@ -1,0 +1,72 @@
+#pragma once
+
+#include "point3.hpp"
+#include "vec3.hpp"
+
+
+struct Colour {
+  double r{};
+  double g{};
+  double b{};
+  double a{};
+
+  inline Point3 ToPoint3() const {
+    return Point3{r, g, b};
+  }
+
+  inline Vec3 ToVec3() const {
+    return Vec3{r, g, b};
+  }
+
+  static Colour Lerp(const Colour& start, const Colour& end, double between) {
+    return Colour{
+      ((1.0 - between) * start.r) + (between * end.r),
+      ((1.0 - between) * start.g) + (between * end.g),
+      ((1.0 - between) * start.b) + (between * end.b),
+      ((1.0 - between) * start.a) + (between * end.a)
+    };
+  }
+
+  inline Colour LinearToGamma(double power) const {
+    return Colour{
+      std::pow(r, 1 / power),
+      std::pow(g, 1 / power),
+      std::pow(b, 1 / power),
+      std::pow(a, 1 / power)
+    };
+  }
+
+  inline Colour GammaToLinear(double power) const {
+    return Colour{
+      std::pow(r, power),
+      std::pow(g, power),
+      std::pow(b, power),
+      std::pow(a, power)
+    };
+  }
+
+  inline Colour& operator*=(double scale) {
+    r *= scale;
+    g *= scale;
+    b *= scale;
+    a *= scale;
+    return *this;
+  }
+
+  inline Colour& operator/=(double scale) {
+    r /= scale;
+    g /= scale;
+    b /= scale;
+    a /= scale;
+    return *this;
+  }
+
+  inline Colour operator*(double scale) const {
+    return Colour{r * scale, g * scale, b * scale, a * scale};
+  }
+
+  inline Colour operator/(double scale) const {
+    return Colour{r / scale, g / scale, b / scale, a / scale};
+  }
+
+};

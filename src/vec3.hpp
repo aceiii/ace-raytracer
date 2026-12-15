@@ -4,8 +4,7 @@
 #include <iostream>
 
 
-class Vec3 {
-public:
+struct Vec3 {
   double e[3] {0, 0, 0};
 
   Vec3() = default;
