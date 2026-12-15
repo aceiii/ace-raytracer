@@ -86,8 +86,8 @@ public:
     cos_theta = cos(radians);
     bbox = object->bounding_box();
 
-    Point3 min(constants::infinity, constants::infinity, constants::infinity);
-    Point3 max(-constants::infinity, -constants::infinity, -constants::infinity);
+    Point3 min(constants::kInfinity, constants::kInfinity, constants::kInfinity);
+    Point3 max(-constants::kInfinity, -constants::kInfinity, -constants::kInfinity);
 
     for (int i = 0; i < 2; i += 1) {
       for (int j = 0; j < 2; j += 1) {

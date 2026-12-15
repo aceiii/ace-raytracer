@@ -1,6 +1,7 @@
 #pragma once
 
-#include <numbers>
+#include "constants.hpp"
+
 
 struct Angle {
   double degrees;
@@ -69,10 +70,10 @@ struct Angle {
   }
 
   inline static Angle FromRadians(double radians) {
-    return {radians * 180.0 / std::numbers::pi};
+    return {radians * 180.0 / constants::kPi};
   }
 
   inline double ToRadians() const {
-    return degrees * std::numbers::pi / 180.0;
+    return degrees * constants::kPi / 180.0;
   }
 };

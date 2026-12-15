@@ -1,11 +1,8 @@
 #include "sphere.h"
 #include "material.h"
 
-#include <numbers>
+#include "constants.hpp"
 #include <spdlog/fmt/bundled/core.h>
-
-using std::numbers::pi;
-
 
 sphere::sphere(Point3 _center, double _radius, std::shared_ptr<material> _material)
     :center1(_center), radius(_radius), mat(_material)
@@ -55,7 +52,7 @@ bool sphere::hit(const Ray& r, interval ray_t, hit_record& rec) const {
   rec.p = r.at(rec.t);
   Vec3 outward_normal = (rec.p - center0) / radius;
   rec.set_face_normal(r, outward_normal);
-  get_sphere_uv(outward_normal, rec.u, rec.v);
+  get_sphere_uv(Point3::FromVec3(outward_normal), rec.u, rec.v);
   rec.mat = mat;
 
   return true;
@@ -74,8 +71,8 @@ void sphere::get_sphere_uv(const Point3& p, double& u, double& v) {
   //      <0 0 1> yields <0.25 0.50>      < 0  0 -1> yields <0.75 0.50>
 
   auto theta = acos(-p.y);
-  auto phi = atan2(-p.z, p.x) + pi;
+  auto phi = atan2(-p.z, p.x) + constants::kPi;
 
-  u = phi / (2 * pi);
-  v = theta / pi;
+  u = phi / (2 * constants::kPi);
+  v = theta / constants::kPi;
 }

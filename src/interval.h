@@ -7,7 +7,7 @@ class interval {
 public:
     double min, max;
 
-    inline interval(): min(+constants::infinity), max(-constants::infinity) {} // Default interval is empty
+    inline interval(): min(+constants::kInfinity), max(-constants::kInfinity) {} // Default interval is empty
 
     inline interval(double _min, double _max): min(_min), max(_max) {}
 
@@ -44,8 +44,8 @@ public:
     static const interval empty, universe;
 };
 
-inline const interval interval::empty = interval(+constants::infinity, -constants::infinity);
-inline const interval interval::universe = interval(-constants::infinity, +constants::infinity);
+inline const interval interval::empty = interval(+constants::kInfinity, -constants::kInfinity);
+inline const interval interval::universe = interval(-constants::kInfinity, +constants::kInfinity);
 
 inline interval operator+(const interval& ival, double displacement) {
     return interval(ival.min + displacement, ival.max + displacement);

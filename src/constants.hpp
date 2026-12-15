@@ -4,6 +4,6 @@
 #include <numbers>
 
 namespace constants {
-  const double infinity = std::numeric_limits<double>::infinity();
-  const double pi = std::numbers::pi;
+  const double kInfinity = std::numeric_limits<double>::infinity();
+  const double kPi = std::numbers::pi;
 };

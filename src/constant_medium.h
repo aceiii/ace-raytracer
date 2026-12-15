@@ -17,7 +17,7 @@ public:
         : boundary(b), phase_function(std::make_shared<isotropic>(a)), neg_inv_density(-1/d)
     {}
 
-    constant_medium(std::shared_ptr<hittable> b, double d, colour c)
+    constant_medium(std::shared_ptr<hittable> b, double d, Colour c)
         : boundary(b), phase_function(std::make_shared<isotropic>(c)), neg_inv_density(-1/d)
     {}
 
@@ -32,7 +32,7 @@ public:
             return false;
         }
 
-        if (!boundary->hit(r, interval(rec1.t + 0.0001, constants::infinity), rec2)) {
+        if (!boundary->hit(r, interval(rec1.t + 0.0001, constants::kInfinity), rec2)) {
             return false;
         }
 
