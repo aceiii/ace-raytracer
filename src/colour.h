@@ -15,6 +15,5 @@ inline double linear_to_gamma(double linear_component) {
     return sqrt(linear_component);
 }
 
-void write_colour(Pixel &out, colour pixel_colour, int samples_per_pixel);
 
 #endif//__COLOUR_H__
