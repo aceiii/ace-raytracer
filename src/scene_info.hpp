@@ -1,10 +1,10 @@
 #pragma once
 
 #include "angle.hpp"
-
-#include "colour.h"
-#include "hittable_list.h"
+#include "colour.hpp"
 #include "vec3.hpp"
+
+#include "hittable_list.h"
 
 
 struct SceneInfo {
@@ -15,5 +15,5 @@ struct SceneInfo {
     Vec3 vup = Vec3(0, 1, 0);
     Angle defocus_angle{0.0};
     double focus_dist = 10;
-    colour background = { 0.5, 0.5, 0.5 };
+    Colour background = { 0.5, 0.5, 0.5, 1.0 };
 };

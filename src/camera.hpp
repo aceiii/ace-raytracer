@@ -1,8 +1,8 @@
 #pragma once
 
+#include "colour.hpp"
 #include "vec3.hpp"
 
-#include "colour.h"
 #include "hittable.h"
 #include "bitmap.h"
 
@@ -27,7 +27,7 @@ public:
     int     image_width = 100;
     int     samples_per_pixel = 10;
     int     max_depth = 10;
-    colour background;
+    Colour background;
 
     Angle vfov{90.0};
     Point3 lookfrom = Point3(0, 0, -1); // center_ of Camera
@@ -45,7 +45,7 @@ public:
     Dimensions GetImageDimensions() const;
 
 private:
-    colour RayColour(const Ray& r, int depth, const hittable& world) const;
+    Colour RayColour(const Ray& r, int depth, const hittable& world) const;
     Ray GetRay(int i, int j) const;
     Point3 DefocusDiskSample() const;
     Vec3 PixelSampleSquare() const;

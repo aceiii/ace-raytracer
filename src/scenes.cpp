@@ -67,7 +67,7 @@ SceneInfo RandomSpheres() {
   scene.vup = Vec3(0, 1, 0);
   scene.defocus_angle = 0.6;
   scene.focus_dist = 10.0;
-  scene.background = colour(0.7, 0.8, 1.0);
+  scene.background = Colour(0.7, 0.8, 1.0, 1.0);
 
   return scene;
 }
@@ -89,7 +89,7 @@ SceneInfo TwoSpheres() {
   scene.vup = Vec3(0, 1, 0);
   scene.defocus_angle = 0;
   scene.focus_dist = 10.0;
-  scene.background = colour(0.7, 0.8, 1.0);
+  scene.background = Colour(0.7, 0.8, 1.0, 1.0);
 
   return scene;
 }
@@ -111,7 +111,7 @@ SceneInfo Earth() {
   scene.vup = Vec3(0, 1, 0);
   scene.defocus_angle = 0;
   scene.focus_dist = 10.0;
-  scene.background = colour(0.7, 0.8, 1.0);
+  scene.background = Colour(0.7, 0.8, 1.0, 1.0);
 
   return scene;
 }
@@ -129,7 +129,7 @@ SceneInfo TwoPerlinSpheres() {
   scene.vup = Vec3(0, 1, 0);
   scene.defocus_angle = 0;
   scene.focus_dist = 10.0;
-  scene.background = colour(0.7, 0.8, 1.0);
+  scene.background = Colour(0.7, 0.8, 1.0, 1.0);
 
   return scene;
 }
@@ -155,7 +155,7 @@ SceneInfo Quads() {
   scene.vup = Vec3(0, 1, 0);
   scene.defocus_angle = 0;
   scene.focus_dist = 10.0;
-  scene.background = colour(0.7, 0.8, 1.0);
+  scene.background = Colour(0.7, 0.8, 1.0, 1.0);
 
   return scene;
 }
@@ -176,7 +176,7 @@ SceneInfo SimpleLight() {
   scene.lookat = Point3(0, 2, 0);
   scene.vup = Vec3(0, 1, 0);
   scene.defocus_angle = 0;
-  scene.background = colour(0, 0, 0);
+  scene.background = Colour(0, 0, 0, 1.0);
 
   return scene;
 }
@@ -211,7 +211,7 @@ SceneInfo CornellBox() {
   scene.lookat = Point3(278, 278, 0);
   scene.vup = Vec3(0, 1, 0);
   scene.defocus_angle = 0;
-  scene.background = colour(0, 0, 0);
+  scene.background = Colour(0, 0, 0, 1.0);
 
   return scene;
 }
@@ -247,7 +247,7 @@ SceneInfo CornellSmoke() {
   scene.lookat = Point3(278, 278, 0);
   scene.vup = Vec3(0, 1, 0);
   scene.defocus_angle = 0;
-  scene.background = colour(0, 0, 0);
+  scene.background = Colour(0, 0, 0, 1.0);
   return scene;
 }
 
@@ -312,7 +312,7 @@ SceneInfo FinalScene() {
   scene.lookat = Point3(278, 278, 0);
   scene.vup = Vec3(0, 1, 0);
   scene.defocus_angle = 0;
-  scene.background = colour(0, 0, 0);
+  scene.background = Colour(0, 0, 0, 1.0);
   return scene;
 }
 

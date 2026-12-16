@@ -105,15 +105,13 @@ void Camera::Render(const hittable& world, tf::Subflow& subflow, bitmap& out_bmp
             return;
           }
 
-          colour pixel_colour(0, 0, 0);
+          Colour col(0, 0, 0);
           for (int sample = 0; sample < samples_per_pixel; sample += 1) {
             Ray r = GetRay(x, y);
-            pixel_colour += RayColour(r, max_depth, world);
+            col += RayColour(r, max_depth, world);
           }
 
           Pixel& px = out_bmp.pixel_at(x, y);
-
-          Colour col{pixel_colour.x(), pixel_colour.y(), pixel_colour.z()};
 
           WritePixel(px, col, samples_per_pixel);
           spdlog::trace("output pixel at ({}, {}) -> ({}, {}, {})", x, y, px.r, px.g, px.b);
@@ -150,12 +148,12 @@ Dimensions Camera::GetImageDimensions() const {
   return { image_width, image_height_ };
 }
 
-colour Camera::RayColour(const Ray& r, int depth, const hittable& world) const {
+Colour Camera::RayColour(const Ray& r, int depth, const hittable& world) const {
   hit_record rec;
 
   // no more bounces, no more light
   if (depth < 0) {
-    return colour(0, 0, 0);
+    return Colour{};
   }
 
   // if ray hits nothing, return background colour
@@ -168,12 +166,14 @@ colour Camera::RayColour(const Ray& r, int depth, const hittable& world) const {
   colour colour_from_emission = rec.mat->emitted(rec.u, rec.v, rec.p);
 
   if (!rec.mat->scatter(r, rec, attenuation, scattered)) {
-    return colour_from_emission;
+    // return colour_from_emission;
+    return Colour{colour_from_emission.x(), colour_from_emission.y(), colour_from_emission.z()};
   }
 
-  colour colour_from_scatter = attenuation * RayColour(scattered, depth-1, world);
+  colour colour_from_scatter = RayColour(scattered, depth-1, world).ToVec3() * attenuation;
+  colour result = colour_from_emission + colour_from_scatter;
 
-  return colour_from_emission + colour_from_scatter;
+  return Colour{result.x(), result.y(), result.z()};
 }
 
 Ray Camera::GetRay(int i, int j) const {
