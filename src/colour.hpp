@@ -87,6 +87,6 @@ struct Colour {
   }
 
   inline Colour operator*(const Colour& c) const {
-    return Colour{r + c.r, g + c.g, b + c.b, a + c.a};
+    return Colour{r * c.r, g * c.g, b * c.b, a * c.a};
   }
 };
