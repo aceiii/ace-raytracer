@@ -202,11 +202,11 @@ void Application::Render() {
     raylib::GuiCheckBox(raylib::Rectangle{item_x, item_y, 16.0f, 16.0f }, "Enable Debug Drawing", &enable_debug);
     item_y += 20 + 16;
 
-    raylib::DrawText(raylib::TextFormat("Samples: %d", samples), item_x, item_y, 10, raylib::BLACK);
+    raylib::DrawText(raylib::TextFormat("Samples: %.0f", samples), item_x, item_y, 10, raylib::BLACK);
     item_y += 10 + 8;
     raylib::GuiSlider({item_x + 16.0f, item_y, max_item_width - 32.0f, 20.0f}, "1", "10000", &samples, 1, 10000);
     item_y += 20 + 16;
-    raylib::DrawText(raylib::TextFormat("Max Depth: %d", max_depth), item_x, item_y, 10, raylib::BLACK);
+    raylib::DrawText(raylib::TextFormat("Max Depth: %.0f", max_depth), item_x, item_y, 10, raylib::BLACK);
     item_y += 10 + 8;
     raylib::GuiSlider({item_x + 16.0f, item_y, max_item_width - 32.0f, 20.0f}, "1", "80", &max_depth, 1, 80);
 
