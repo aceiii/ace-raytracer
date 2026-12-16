@@ -1,9 +1,10 @@
 #ifndef __CONSTANT_MEDIUM_H__
 #define __CONSTANT_MEDIUM_H__
 
+#include "colour.hpp"
+#include "constants.hpp"
 #include "random.hpp"
 
-#include "constants.hpp"
 #include "hittable.h"
 #include "material.h"
 #include "texture.h"
@@ -11,14 +12,15 @@
 #include <memory>
 #include <spdlog/spdlog.h>
 
+
 class constant_medium : public hittable {
 public:
     constant_medium(std::shared_ptr<hittable> b, double d, std::shared_ptr<texture> a)
         : boundary(b), phase_function(std::make_shared<isotropic>(a)), neg_inv_density(-1/d)
     {}
 
-    constant_medium(std::shared_ptr<hittable> b, double d, colour c)
-        : boundary(b), phase_function(std::make_shared<isotropic>(Colour::FromVec3(c))), neg_inv_density(-1/d)
+    constant_medium(std::shared_ptr<hittable> b, double d, Colour c)
+        : boundary(b), phase_function(std::make_shared<isotropic>(c)), neg_inv_density(-1/d)
     {}
 
     bool hit(const Ray& r, interval ray_t, hit_record& rec) const override {

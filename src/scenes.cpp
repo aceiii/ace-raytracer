@@ -1,4 +1,5 @@
 #include "scenes.hpp"
+#include "colour.hpp"
 #include "point3.hpp"
 #include "vec3.hpp"
 
@@ -17,7 +18,7 @@ using namespace std::string_literals;
 SceneInfo RandomSpheres() {
   hittable_list world;
 
-  auto checker = std::make_shared<checker_texture>(0.32, colour(0.2, 0.3, 0.1), colour(0.9, 0.9, 0.9));
+  auto checker = std::make_shared<checker_texture>(0.32, Colour{0.2, 0.3, 0.1, 1.0}, Colour{0.9, 0.9, 0.9, 1.0});
   auto ground_material = std::make_shared<lambertian>(checker);
   world.add(std::make_shared<sphere>(Point3(0, -1000, 0), 1000, ground_material));
 
@@ -75,7 +76,7 @@ SceneInfo RandomSpheres() {
 SceneInfo TwoSpheres() {
   hittable_list world;
 
-  auto checker = std::make_shared<checker_texture>(0.8, colour(0.2, 0.3, 0.1), colour(0.9, 0.9, 0.9));
+  auto checker = std::make_shared<checker_texture>(0.8, Colour{0.2, 0.3, 0.1, 1.0}, Colour{0.9, 0.9, 0.9, 1.0});
   auto checker_material = std::make_shared<lambertian>(checker);
 
   world.add(std::make_shared<sphere>(Point3(0, -10, 0), 10, checker_material));
@@ -239,8 +240,8 @@ SceneInfo CornellSmoke() {
   box2 = std::make_shared<rotate_y>(box2, Angle{-18.0});
   box2 = std::make_shared<translate>(box2, Vec3(130, 0, 65));
 
-  scene.world.add(std::make_shared<constant_medium>(box1, 0.01, colour(0, 0, 0)));
-  scene.world.add(std::make_shared<constant_medium>(box2, 0.01, colour(1, 1, 1)));
+  scene.world.add(std::make_shared<constant_medium>(box1, 0.01, Colour{0, 0, 0, 1.0}));
+  scene.world.add(std::make_shared<constant_medium>(box2, 0.01, Colour{1, 1, 1, 1.0}));
 
   scene.vfov = 40;
   scene.lookfrom = Point3(278, 278, -800);
@@ -287,10 +288,10 @@ SceneInfo FinalScene() {
 
   auto boundary = std::make_shared<sphere>(Point3(360, 150, 145), 70, std::make_shared<dieletric>(1.5));
   scene.world.add(boundary);
-  scene.world.add(std::make_shared<constant_medium>(boundary, 0.2, colour(0.2, 0.4, 0.9)));
+  scene.world.add(std::make_shared<constant_medium>(boundary, 0.2, Colour{0.2, 0.4, 0.9, 1.0}));
 
   boundary = std::make_shared<sphere>(Point3(0, 0, 0), 5000, std::make_shared<dieletric>(1.5));
-  scene.world.add(std::make_shared<constant_medium>(boundary, 0.0001, colour(1, 1, 1)));
+  scene.world.add(std::make_shared<constant_medium>(boundary, 0.0001, Colour{1.0, 1.0, 1.0, 1.0}));
 
   auto emat = std::make_shared<lambertian>(std::make_shared<image_texture>("earthmap.jpg"));
   scene.world.add(std::make_shared<sphere>(Point3(400, 200, 400), 100, emat));

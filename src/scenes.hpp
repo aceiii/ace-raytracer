@@ -2,7 +2,6 @@
 
 #include <functional>
 #include <string>
-#include <tuple>
 #include <vector>
 
 #include "scene_info.hpp"

@@ -31,13 +31,13 @@ public:
 
 class lambertian : public material {
 public:
-  lambertian(const Colour& a) : albedo(std::make_shared<solid_colour>(a.ToVec3())), col(a) {}
+  lambertian(const Colour& a) : albedo(std::make_shared<solid_colour>(a)), col(a) {}
   lambertian(std::shared_ptr<texture> a) : albedo(a) {
     // sample colours from texture to generate a single averaged colour
     int samples = 1000;
     Point3 p(0, 0, 0);
     for (int i = 0; i < samples; i += 1) {
-      col = col + Colour::FromVec3(albedo->value(Random::Shared().NextDouble(0, 1), Random::Shared().NextDouble(0, 1), p));
+      col = col + albedo->value(Random::Shared().NextDouble(0, 1), Random::Shared().NextDouble(0, 1), p);
     }
     col = col / samples;
   }
@@ -51,7 +51,7 @@ public:
     }
 
     scattered = Ray(rec.p, scatter_direction, r_in.GetTime());
-    attenuation = Colour::FromVec3(albedo->value(rec.u, rec.v, rec.p));
+    attenuation = albedo->value(rec.u, rec.v, rec.p);
     return true;
   }
 
@@ -130,14 +130,14 @@ public:
       set_colour();
     }
 
-    diffuse_light(Colour c) : emit(std::make_shared<solid_colour>(c.ToVec3())), col(c) {}
+    diffuse_light(Colour c) : emit(std::make_shared<solid_colour>(c)), col(c) {}
 
     bool scatter(const Ray& r_in, const hit_record& rec, Colour& attenuation, Ray& scattered) const override {
       return false;
     }
 
     Colour emitted(double u, double v, const Point3& p) const override {
-      return Colour::FromVec3(emit->value(u, v, p));
+      return emit->value(u, v, p);
     }
 
     Colour get_colour() const override {
@@ -153,7 +153,7 @@ private:
       int samples = 1000;
       Point3 p(0, 0, 0);
       for (int i = 0; i < samples; i += 1) {
-        col = col + Colour::FromVec3(emit->value(Random::Shared().NextDouble(0, 1), Random::Shared().NextDouble(0, 1), p));
+        col = col + emit->value(Random::Shared().NextDouble(0, 1), Random::Shared().NextDouble(0, 1), p);
       }
       col = Colour(
         std::clamp(col.r / static_cast<double>(samples), 0.0, 1.0),
@@ -166,20 +166,20 @@ private:
 
 class isotropic : public material {
 public:
-    isotropic(Colour c) : albedo(std::make_shared<solid_colour>(c.ToVec3())), col(c) {}
+    isotropic(Colour c) : albedo(std::make_shared<solid_colour>(c)), col(c) {}
     isotropic(std::shared_ptr<texture> a) : albedo(a) {
       // sample colours from texture to generate a single averaged colour
       int samples = 1000;
       Point3 p(0, 0, 0);
       for (int i = 0; i < samples; i += 1) {
-          col = col + Colour::FromVec3(albedo->value(Random::Shared().NextDouble(0, 1), Random::Shared().NextDouble(0, 1), p));
+          col = col + albedo->value(Random::Shared().NextDouble(0, 1), Random::Shared().NextDouble(0, 1), p);
       }
       col = col / samples;
     }
 
     bool scatter(const Ray& r_in, const hit_record& rec, Colour& attenuation, Ray& scattered) const override {
       scattered = Ray(rec.p, Vec3::RandomInUnitVector(), r_in.GetTime());
-      attenuation = Colour::FromVec3(albedo->value(rec.u, rec.v, rec.p));
+      attenuation = albedo->value(rec.u, rec.v, rec.p);
       return true;
     }
 
