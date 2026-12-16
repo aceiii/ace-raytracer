@@ -35,12 +35,11 @@ void bvh_node::draw(const DrawOptions& options) const {
 }
 
 void quad::draw(const DrawOptions& options) const {
-  auto mat_col = mat->get_colour();
-
+  Colour mat_col = mat->get_colour();
   raylib::Color col {
-    static_cast<uint8_t>(mat_col.x() * 255.999),
-    static_cast<uint8_t>(mat_col.y() * 255.999),
-    static_cast<uint8_t>(mat_col.z() * 255.999),
+    static_cast<uint8_t>(mat_col.r * 255.999),
+    static_cast<uint8_t>(mat_col.g * 255.999),
+    static_cast<uint8_t>(mat_col.b * 255.999),
     255,
   };
 
@@ -66,11 +65,11 @@ void sphere::draw(const DrawOptions& options) const {
     static_cast<float>(center1.z)
   };
 
-  auto c = mat->get_colour();
+  Colour c = mat->get_colour();
   raylib::Color col {
-    static_cast<uint8_t>(c.x() * 255.999),
-    static_cast<uint8_t>(c.y() * 255.999),
-    static_cast<uint8_t>(c.z() * 255.9999),
+    static_cast<uint8_t>(c.r * 255.999),
+    static_cast<uint8_t>(c.g * 255.999),
+    static_cast<uint8_t>(c.b * 255.9999),
     255,
   };
 
@@ -98,7 +97,7 @@ void sphere::draw(const DrawOptions& options) const {
 
     spdlog::trace("Drawing bbox at ({:0.2f},{:0.2f},{:0.2f}) with sides of size ({:0.2f},{:0.2f},{:0.2f})", ctr.x, ctr.y, ctr.z, size.x, size.y, size.z);
 
-    raylib::DrawCubeWiresV(ctr, size, MAROON);
+    raylib::DrawCubeWiresV(ctr, size, raylib::MAROON);
   }
 }
 

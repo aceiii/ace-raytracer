@@ -18,7 +18,7 @@ public:
     {}
 
     constant_medium(std::shared_ptr<hittable> b, double d, colour c)
-        : boundary(b), phase_function(std::make_shared<isotropic>(c)), neg_inv_density(-1/d)
+        : boundary(b), phase_function(std::make_shared<isotropic>(Colour::FromVec3(c))), neg_inv_density(-1/d)
     {}
 
     bool hit(const Ray& r, interval ray_t, hit_record& rec) const override {

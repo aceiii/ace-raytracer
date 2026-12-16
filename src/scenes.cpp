@@ -31,13 +31,13 @@ SceneInfo RandomSpheres() {
 
         if (choose_mat < 0.8) {
           // diffuse
-          auto albedo = colour::Random() * colour::Random();
+          auto albedo = Colour::FromVec3(Vec3::Random() * Vec3::Random());
           sphere_material = std::make_shared<lambertian>(albedo);
           auto center2 = center + Vec3(0, Random::Shared().NextDouble(0, 0.5), 0);
           world.add(std::make_shared<sphere>(center, center2, 0.2, sphere_material));
         } else if (choose_mat < 0.95) {
           // metal
-          auto albedo = colour::Random(0.5, 1);
+          auto albedo = Colour::FromVec3(Vec3::Random(0.5, 1));
           auto fuzz = Random::Shared().NextDouble(0, 0.5);
           sphere_material = std::make_shared<metal>(albedo, fuzz);
           world.add(std::make_shared<sphere>(center, 0.2, sphere_material));
@@ -53,10 +53,10 @@ SceneInfo RandomSpheres() {
   auto material1 = std::make_shared<dieletric>(1.5);
   world.add(std::make_shared<sphere>(Point3(0, 1, 0), 1.0, material1));
 
-  auto material2 = std::make_shared<lambertian>(colour(0.4, 0.2, 0.1));
+  auto material2 = std::make_shared<lambertian>(Colour(0.4, 0.2, 0.1, 1.0));
   world.add(std::make_shared<sphere>(Point3(-4, 1, 0), 1.0, material2));
 
-  auto material3 = std::make_shared<metal>(colour(0.7, 0.6, 0.5), 0.0);
+  auto material3 = std::make_shared<metal>(Colour(0.7, 0.6, 0.5, 1.0), 0.0);
   world.add(std::make_shared<sphere>(Point3(4, 1, 0), 1.0, material3));
 
   SceneInfo scene;
@@ -137,11 +137,11 @@ SceneInfo TwoPerlinSpheres() {
 SceneInfo Quads() {
   SceneInfo scene;
 
-  auto left_red = std::make_shared<lambertian>(colour(1.0, 0.2, 0.2));
-  auto back_green = std::make_shared<lambertian>(colour(0.2, 1.0, 0.2));
-  auto right_blue = std::make_shared<lambertian>(colour(0.2, 0.2, 1.0));
-  auto upper_orange = std::make_shared<lambertian>(colour(1.0, 0.5, 0.0));
-  auto lower_teal = std::make_shared<lambertian>(colour(0.2, 0.8, 0.8));
+  auto left_red = std::make_shared<lambertian>(Colour(1.0, 0.2, 0.2, 1.0));
+  auto back_green = std::make_shared<lambertian>(Colour(0.2, 1.0, 0.2, 1.0));
+  auto right_blue = std::make_shared<lambertian>(Colour(0.2, 0.2, 1.0, 1.0));
+  auto upper_orange = std::make_shared<lambertian>(Colour(1.0, 0.5, 0.0, 1.0));
+  auto lower_teal = std::make_shared<lambertian>(Colour(0.2, 0.8, 0.8, 1.0));
 
   scene.world.add(std::make_shared<quad>(Point3(-3, -2, 5), Vec3(0, 0, -4), Vec3(0, 4, 0), left_red));
   scene.world.add(std::make_shared<quad>(Point3(-2, -2, 0), Vec3(4, 0,  0), Vec3(0, 4, 0), back_green));
@@ -167,7 +167,7 @@ SceneInfo SimpleLight() {
   scene.world.add(std::make_shared<sphere>(Point3(0, -1000, 0), 1000, std::make_shared<lambertian>(pertext)));
   scene.world.add(std::make_shared<sphere>(Point3(0, 2, 0), 2, std::make_shared<lambertian>(pertext)));
 
-  auto difflight = std::make_shared<diffuse_light>(colour(4, 4, 4));
+  auto difflight = std::make_shared<diffuse_light>(Colour(4, 4, 4, 1.0));
   scene.world.add(std::make_shared<sphere>(Point3(0, 7, 0), 2, difflight));
   scene.world.add(std::make_shared<quad>(Point3(3, 1, -2), Vec3(2, 0, 0), Vec3(0, 2, 0), difflight));
 
@@ -184,10 +184,10 @@ SceneInfo SimpleLight() {
 SceneInfo CornellBox() {
   SceneInfo scene;
 
-  auto red = std::make_shared<lambertian>(colour(0.65, 0.05, 0.05));
-  auto white = std::make_shared<lambertian>(colour(0.73, 0.73, 0.73));
-  auto green = std::make_shared<lambertian>(colour(0.12, 0.45, 0.15));
-  auto light = std::make_shared<diffuse_light>(colour(15, 15, 15));
+  auto red = std::make_shared<lambertian>(Colour(0.65, 0.05, 0.05, 1.0));
+  auto white = std::make_shared<lambertian>(Colour(0.73, 0.73, 0.73, 1.0));
+  auto green = std::make_shared<lambertian>(Colour(0.12, 0.45, 0.15, 1.0));
+  auto light = std::make_shared<diffuse_light>(Colour(15, 15, 15, 1.0));
 
   scene.world.add(std::make_shared<quad>(Point3(555, 0, 0), Vec3(0, 555, 0), Vec3(0, 0, 555), green));
   scene.world.add(std::make_shared<quad>(Point3(0, 0, 0), Vec3(0, 555, 0), Vec3(0, 0, 555), red));
@@ -219,10 +219,10 @@ SceneInfo CornellBox() {
 SceneInfo CornellSmoke() {
   SceneInfo scene;
 
-  auto red = std::make_shared<lambertian>(colour(0.65, 0.05, 0.05));
-  auto white = std::make_shared<lambertian>(colour(0.73, 0.73, 0.73));
-  auto green = std::make_shared<lambertian>(colour(0.12, 0.45, 0.15));
-  auto light = std::make_shared<diffuse_light>(colour(15, 15, 15));
+  auto red = std::make_shared<lambertian>(Colour(0.65, 0.05, 0.05, 1.0));
+  auto white = std::make_shared<lambertian>(Colour(0.73, 0.73, 0.73, 1.0));
+  auto green = std::make_shared<lambertian>(Colour(0.12, 0.45, 0.15, 1.0));
+  auto light = std::make_shared<diffuse_light>(Colour(15, 15, 15, 1.0));
 
   scene.world.add(std::make_shared<quad>(Point3(555, 0, 0), Vec3(0, 555, 0), Vec3(0, 0, 555), green));
   scene.world.add(std::make_shared<quad>(Point3(0, 0, 0), Vec3(0, 555, 0), Vec3(0, 0, 555), red));
@@ -255,7 +255,7 @@ SceneInfo FinalScene() {
   SceneInfo scene;
 
   hittable_list boxes1;
-  auto ground = std::make_shared<lambertian>(colour(0.48, 0.83, 0.53));
+  auto ground = std::make_shared<lambertian>(Colour(0.48, 0.83, 0.53, 1.0));
 
   int boxes_per_side = 20;
   for (int i = 0; i < boxes_per_side; i += 1) {
@@ -274,16 +274,16 @@ SceneInfo FinalScene() {
 
   scene.world.add(std::make_shared<bvh_node>(boxes1));
 
-  auto light = std::make_shared<diffuse_light>(colour(7, 7, 7));
+  auto light = std::make_shared<diffuse_light>(Colour(7, 7, 7, 1.0));
   scene.world.add(std::make_shared<quad>(Point3(123, 554, 147), Vec3(300, 0, 0), Vec3(0, 0, 265), light));
 
   auto center1 = Point3(400, 400, 200);
   auto center2 = center1 + Vec3(30, 0, 0);
-  auto sphere_material = std::make_shared<lambertian>(colour(0.7, 0.3, 0.1));
+  auto sphere_material = std::make_shared<lambertian>(Colour(0.7, 0.3, 0.1, 1.0));
   scene.world.add(std::make_shared<sphere>(center1, center2, 50, sphere_material));
 
   scene.world.add(std::make_shared<sphere>(Point3(260, 150, 45), 50, std::make_shared<dieletric>(1.5)));
-  scene.world.add(std::make_shared<sphere>(Point3(0, 150, 145), 50, std::make_shared<metal>(colour(0.8, 0.8, 0.9), 1.0)));
+  scene.world.add(std::make_shared<sphere>(Point3(0, 150, 145), 50, std::make_shared<metal>(Colour(0.8, 0.8, 0.9, 1.0), 1.0)));
 
   auto boundary = std::make_shared<sphere>(Point3(360, 150, 145), 70, std::make_shared<dieletric>(1.5));
   scene.world.add(boundary);
@@ -299,7 +299,7 @@ SceneInfo FinalScene() {
   scene.world.add(std::make_shared<sphere>(Point3(220, 280, 300), 80, std::make_shared<lambertian>(pertext)));
 
   hittable_list boxes2;
-  auto white = std::make_shared<lambertian>(colour(0.73, 0.73, 0.73));
+  auto white = std::make_shared<lambertian>(Colour(0.73, 0.73, 0.73, 1.0));
   int ns = 1000;
   for (int j = 0; j < ns; j += 1) {
     boxes2.add(std::make_shared<sphere>(Point3::FromVec3(Vec3::Random(0, 165)), 10, white));

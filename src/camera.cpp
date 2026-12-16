@@ -4,7 +4,6 @@
 #include "random.hpp"
 #include "vec3.hpp"
 
-#include "colour.h"
 #include "hittable.h"
 #include "material.h"
 #include "bitmap.h"
@@ -153,7 +152,7 @@ Colour Camera::RayColour(const Ray& r, int depth, const hittable& world) const {
 
   // no more bounces, no more light
   if (depth < 0) {
-    return Colour{};
+    return Colour{0, 0, 0, 1.0};
   }
 
   // if ray hits nothing, return background colour
@@ -162,18 +161,15 @@ Colour Camera::RayColour(const Ray& r, int depth, const hittable& world) const {
   }
 
   Ray scattered;
-  colour attenuation;
-  colour colour_from_emission = rec.mat->emitted(rec.u, rec.v, rec.p);
+  Colour attenuation;
+  Colour colour_from_emission = rec.mat->emitted(rec.u, rec.v, rec.p);
 
   if (!rec.mat->scatter(r, rec, attenuation, scattered)) {
-    // return colour_from_emission;
-    return Colour{colour_from_emission.x(), colour_from_emission.y(), colour_from_emission.z()};
+    return colour_from_emission;
   }
 
-  colour colour_from_scatter = RayColour(scattered, depth-1, world).ToVec3() * attenuation;
-  colour result = colour_from_emission + colour_from_scatter;
-
-  return Colour{result.x(), result.y(), result.z()};
+  Colour colour_from_scatter = RayColour(scattered, depth-1, world) * attenuation;
+  return colour_from_emission + colour_from_scatter;
 }
 
 Ray Camera::GetRay(int i, int j) const {
