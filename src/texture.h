@@ -2,11 +2,11 @@
 #define __TEXTURE_H__
 
 #include "colour.hpp"
+#include "interval.hpp"
 #include "random.hpp"
 #include "vec3.hpp"
 
 #include "perlin.h"
-#include "interval.h"
 #include "rtw_stb_image.h"
 
 

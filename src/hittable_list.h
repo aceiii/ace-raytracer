@@ -1,8 +1,9 @@
 #ifndef __HITTABLE_LIST_H__
 #define __HITTABLE_LIST_H__
 
+#include "interval.hpp"
+
 #include "hittable.h"
-#include "interval.h"
 
 #include <memory>
 #include <vector>

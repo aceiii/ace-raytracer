@@ -3,10 +3,10 @@
 
 #include "aabb.hpp"
 #include "angle.hpp"
+#include "interval.hpp"
 #include "ray.hpp"
 #include "point3.hpp"
 
-#include "interval.h"
 
 #include <memory>
 

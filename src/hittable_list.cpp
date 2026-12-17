@@ -1,6 +1,7 @@
+#include "interval.hpp"
+
 #include "hittable_list.h"
 #include "hittable.h"
-#include "interval.h"
 
 #include <memory>
 #include <vector>

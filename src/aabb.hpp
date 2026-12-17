@@ -1,8 +1,7 @@
 #pragma once
 
+#include "interval.hpp"
 #include "ray.hpp"
-
-#include "interval.h"
 #include "vec3.hpp"
 
 
