@@ -1,11 +1,11 @@
 #ifndef __HITTABLE_H__
 #define __HITTABLE_H__
 
+#include "aabb.hpp"
 #include "ray.hpp"
 #include "point3.hpp"
 
 #include "interval.h"
-#include "aabb.h"
 #include "angle.hpp"
 
 #include <memory>

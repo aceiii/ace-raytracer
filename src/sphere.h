@@ -1,11 +1,11 @@
 #ifndef __SPHERE_H__
 #define __SPHERE_H__
 
+#include "aabb.hpp"
 #include "point3.hpp"
 #include "vec3.hpp"
 
 #include "hittable.h"
-#include "aabb.h"
 
 
 class sphere : public hittable {
