@@ -14,7 +14,7 @@ public:
   inline Interval(double _min, double _max): min(_min), max(_max) {}
 
   inline Interval(const Interval& a, const Interval& b)
-    : min(std::min(a.min, b.min)), max(std::min(a.max, b.max)) {}
+    : min(std::min(a.min, b.min)), max(std::max(a.max, b.max)) {}
 
   inline bool Contains(double x) const {
     return min <= x && x <= max;
