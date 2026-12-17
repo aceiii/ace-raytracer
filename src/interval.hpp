@@ -5,8 +5,7 @@
 #include <algorithm>
 
 
-class Interval {
-public:
+struct Interval {
   double min, max;
 
   inline Interval(): min(+constants::kInfinity), max(-constants::kInfinity) {} // Default interval is empty

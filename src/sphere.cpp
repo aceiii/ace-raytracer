@@ -5,7 +5,7 @@
 #include <spdlog/fmt/bundled/core.h>
 
 sphere::sphere(Point3 _center, double _radius, std::shared_ptr<material> _material)
-    :center1(_center), radius(_radius), mat(_material)
+  : center1(_center), radius(_radius), mat(_material)
 {
   auto rvec = Vec3(radius, radius, radius);
   bbox = Aabb(center1 - rvec, center1 + rvec);
