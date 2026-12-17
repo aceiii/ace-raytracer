@@ -22,11 +22,11 @@ static void WritePixel(Pixel &out, const Colour& col, int samples_per_pixel) {
 
   Colour linear = (col * scale).LinearToGamma(power);
 
-  static const interval intensity(0.0, 0.99999);
+  static const Interval intensity(0.0, 0.99999);
 
-  out.r = static_cast<int>(256 * intensity.clamp(linear.r));
-  out.g = static_cast<int>(256 * intensity.clamp(linear.g));
-  out.b = static_cast<int>(256 * intensity.clamp(linear.b));
+  out.r = static_cast<int>(256 * intensity.Clamp(linear.r));
+  out.g = static_cast<int>(256 * intensity.Clamp(linear.g));
+  out.b = static_cast<int>(256 * intensity.Clamp(linear.b));
   out.a = 255;
 }
 
@@ -156,7 +156,7 @@ Colour Camera::RayColour(const Ray& r, int depth, const hittable& world) const {
   }
 
   // if ray hits nothing, return background colour
-  if (!world.hit(r, interval(0.001, constants::kInfinity), rec)) {
+  if (!world.hit(r, Interval(0.001, constants::kInfinity), rec)) {
     return background;
   }
 

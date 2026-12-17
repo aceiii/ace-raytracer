@@ -63,8 +63,8 @@ public:
     }
 
     // clamp input to [0,1] x [1,0]
-    u = interval(0, 1).clamp(u);
-    v = 1.0 - interval(0, 1).clamp(v); // flip v to image coordinates
+    u = Interval(0, 1).Clamp(u);
+    v = 1.0 - Interval(0, 1).Clamp(v); // flip v to image coordinates
 
     auto i = static_cast<int>(u * image.width());
     auto j = static_cast<int>(v * image.height());

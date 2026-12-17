@@ -20,9 +20,9 @@ void bvh_node::draw(const DrawOptions& options) const {
     right->draw(options);
 
     if (options.enable_debug) {
-        auto width = static_cast<float>(bbox.x.size());
-        auto height = static_cast<float>(bbox.y.size());
-        auto length = static_cast<float>(bbox.z.size());
+        auto width = static_cast<float>(bbox.x.Size());
+        auto height = static_cast<float>(bbox.y.Size());
+        auto length = static_cast<float>(bbox.z.Size());
 
         Vector3 pos {
             static_cast<float>(bbox.x.min) + (width / 2),
@@ -90,9 +90,9 @@ void sphere::draw(const DrawOptions& options) const {
 
   if (options.enable_debug) {
     Vector3 size {
-      static_cast<float>(bbox.x.size()),
-      static_cast<float>(bbox.y.size()),
-      static_cast<float>(bbox.z.size()),
+      static_cast<float>(bbox.x.Size()),
+      static_cast<float>(bbox.y.Size()),
+      static_cast<float>(bbox.z.Size()),
     };
 
     spdlog::trace("Drawing bbox at ({:0.2f},{:0.2f},{:0.2f}) with sides of size ({:0.2f},{:0.2f},{:0.2f})", ctr.x, ctr.y, ctr.z, size.x, size.y, size.z);

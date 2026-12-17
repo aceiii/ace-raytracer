@@ -8,37 +8,37 @@
 
 class Aabb {
 public:
-    interval x, y, z;
+    Interval x, y, z;
 
     Aabb() {} // default is empty because intervals are empty
 
-    Aabb(const interval& ix, const interval& iy, const interval& iz)
+    Aabb(const Interval& ix, const Interval& iy, const Interval& iz)
         : x(ix), y(iy), z(iz) {}
 
     Aabb(const Point3& a, const Point3& b) {
         // treat input points are extremes for bounding box
-        x = interval(fmin(a[0], b[0]), fmax(a[0], b[0]));
-        y = interval(fmin(a[1], b[1]), fmax(a[1], b[1]));
-        z = interval(fmin(a[2], b[2]), fmax(a[2], b[2]));
+        x = Interval(fmin(a[0], b[0]), fmax(a[0], b[0]));
+        y = Interval(fmin(a[1], b[1]), fmax(a[1], b[1]));
+        z = Interval(fmin(a[2], b[2]), fmax(a[2], b[2]));
     }
 
     Aabb(const Aabb& box0, const Aabb& box1) {
-        x = interval(box0.x, box1.x);
-        y = interval(box0.y, box1.y);
-        z = interval(box0.z, box1.z);
+        x = Interval(box0.x, box1.x);
+        y = Interval(box0.y, box1.y);
+        z = Interval(box0.z, box1.z);
     }
 
     Aabb Pad() {
         // return an aabb that has sides no narrower tahn some delta, padding if necessary
         double delta = 0.0001;
-        interval new_x = (x.size() >= delta) ? x : x.expand(delta);
-        interval new_y = (y.size() >= delta) ? y : y.expand(delta);
-        interval new_z = (z.size() >= delta) ? z : z.expand(delta);
+        Interval new_x = (x.Size() >= delta) ? x : x.Expand(delta);
+        Interval new_y = (y.Size() >= delta) ? y : y.Expand(delta);
+        Interval new_z = (z.Size() >= delta) ? z : z.Expand(delta);
 
         return Aabb(new_x, new_y, new_z);
     }
 
-    const interval& Axis(int n) const {
+    const Interval& Axis(int n) const {
         if (n == 1) {
             return y;
         }
@@ -67,7 +67,7 @@ public:
     // }
 
     // optimized version by Andrew Kensler from Pixar
-    bool Hit(const Ray& r, interval ray_t) const {
+    bool Hit(const Ray& r, Interval ray_t) const {
         for (int a = 0; a < 3; a += 1) {
             auto invD = 1 / r.GetDirection()[a];
             auto orig = r.GetOrigin()[a];
@@ -112,9 +112,9 @@ public:
 
     inline Vec3 Size() const {
         return {
-            x.size(),
-            y.size(),
-            z.size(),
+            x.Size(),
+            y.Size(),
+            z.Size(),
         };
     }
 };

@@ -25,7 +25,7 @@ sphere::sphere(Point3 _center1, Point3 _center2, double _radius, std::shared_ptr
   center_vec = _center2 - _center1;
 }
 
-bool sphere::hit(const Ray& r, interval ray_t, hit_record& rec) const {
+bool sphere::hit(const Ray& r, Interval ray_t, hit_record& rec) const {
   Point3 center0 = is_moving ? sphere::center(r.GetTime()) : center1;
   Vec3 oc = r.GetOrigin() - center0;
   auto a = r.GetDirection().GetLengthSquared();
@@ -41,9 +41,9 @@ bool sphere::hit(const Ray& r, interval ray_t, hit_record& rec) const {
 
   // Find nearest root that lies in acceptable range
   auto root = (-half_b - sqrtd) / a;
-  if (!ray_t.surrounds(root)) {
+  if (!ray_t.Surrounds(root)) {
       root = (-half_b + sqrtd) / a;
-      if (!ray_t.surrounds(root)) {
+      if (!ray_t.Surrounds(root)) {
           return false;
       }
   }

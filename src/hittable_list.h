@@ -16,7 +16,7 @@ public:
 
     void clear();
     void add(std::shared_ptr<hittable> object);
-    bool hit(const Ray& r, interval ray_t, hit_record& rec) const override;
+    bool hit(const Ray& r, Interval ray_t, hit_record& rec) const override;
     inline Aabb bounding_box() const override { return bbox; }
 
     void draw(const DrawOptions& options) const override;

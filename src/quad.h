@@ -29,7 +29,7 @@ public:
     return bbox;
   }
 
-  bool hit(const Ray&r, interval ray_t, hit_record& rec) const override {
+  bool hit(const Ray&r, Interval ray_t, hit_record& rec) const override {
     auto denom = Vec3::Dot(normal, r.GetDirection());
 
     // no hit if ray is parallel to plane
@@ -39,7 +39,7 @@ public:
 
     // return false if hit point parameter t is outside of ray interval
     auto t = (D - Vec3::Dot(normal, r.GetOrigin().ToVec3())) / denom;
-    if (!ray_t.contains(t)) {
+    if (!ray_t.Contains(t)) {
       return false;
     }
 

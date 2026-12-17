@@ -16,7 +16,7 @@ public:
     // moving sphere
     sphere(Point3 _center1, Point3 _center2, double _radius, std::shared_ptr<material> _material);
 
-    bool hit(const Ray& r, interval ray_t, hit_record& rec) const override;
+    bool hit(const Ray& r, Interval ray_t, hit_record& rec) const override;
     Aabb bounding_box() const override;
     void draw(const DrawOptions& options) const override;
 

@@ -2,11 +2,11 @@
 #define __HITTABLE_H__
 
 #include "aabb.hpp"
+#include "angle.hpp"
 #include "ray.hpp"
 #include "point3.hpp"
 
 #include "interval.h"
-#include "angle.hpp"
 
 #include <memory>
 
@@ -38,7 +38,7 @@ class hittable {
 public:
   virtual ~hittable() = default;
 
-  virtual bool hit(const Ray& r, interval ray_t, hit_record& rec) const = 0;
+  virtual bool hit(const Ray& r, Interval ray_t, hit_record& rec) const = 0;
   virtual Aabb bounding_box() const = 0;
 
   virtual void draw(const DrawOptions& options) const = 0;
@@ -52,7 +52,7 @@ public:
     bbox = object->bounding_box() + offset;
   }
 
-  bool hit(const Ray& r, interval ray_t, hit_record& rec) const override {
+  bool hit(const Ray& r, Interval ray_t, hit_record& rec) const override {
     // move ray backwards by offset
     Ray offset_r(r.GetOrigin() - offset, r.GetDirection(), r.GetTime());
 
@@ -109,7 +109,7 @@ public:
     }
   }
 
-  bool hit(const Ray& r, interval ray_t, hit_record& rec) const override {
+  bool hit(const Ray& r, Interval ray_t, hit_record& rec) const override {
     // convert from world to object space
     auto origin = r.GetOrigin();
     auto direction = r.GetDirection();

@@ -23,18 +23,18 @@ public:
         : boundary(b), phase_function(std::make_shared<isotropic>(c)), neg_inv_density(-1/d)
     {}
 
-    bool hit(const Ray& r, interval ray_t, hit_record& rec) const override {
+    bool hit(const Ray& r, Interval ray_t, hit_record& rec) const override {
         // print samples when debugging when enableDebug set to true
         const bool enableDebug = false;
         const bool debugging = enableDebug && Random::Shared().NextDouble() < 0.00001;
 
         hit_record rec1, rec2;
 
-        if (!boundary->hit(r, interval::universe, rec1)) {
+        if (!boundary->hit(r, Interval::kUniverse, rec1)) {
             return false;
         }
 
-        if (!boundary->hit(r, interval(rec1.t + 0.0001, constants::kInfinity), rec2)) {
+        if (!boundary->hit(r, Interval(rec1.t + 0.0001, constants::kInfinity), rec2)) {
             return false;
         }
 

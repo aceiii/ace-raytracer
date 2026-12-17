@@ -1,58 +1,56 @@
-#ifndef __INTERVAL_H__
-#define __INTERVAL_H__
+#pragma once
 
 #include "constants.hpp"
 
-class interval {
+
+class Interval {
 public:
-    double min, max;
+  double min, max;
 
-    inline interval(): min(+constants::kInfinity), max(-constants::kInfinity) {} // Default interval is empty
+  inline Interval(): min(+constants::kInfinity), max(-constants::kInfinity) {} // Default interval is empty
 
-    inline interval(double _min, double _max): min(_min), max(_max) {}
+  inline Interval(double _min, double _max): min(_min), max(_max) {}
 
-    inline interval(const interval& a, const interval& b)
-        : min(fmin(a.min, b.min)), max(fmax(a.max, b.max)) {}
+  inline Interval(const Interval& a, const Interval& b)
+    : min(fmin(a.min, b.min)), max(fmax(a.max, b.max)) {}
 
-    inline bool contains(double x) const {
-        return min <= x && x <= max;
+  inline bool Contains(double x) const {
+    return min <= x && x <= max;
+  }
+
+  inline bool Surrounds(double x) const {
+    return min < x && x < max;
+  }
+
+  inline double Clamp(double x) const {
+    if (x < min) {
+        return min;
     }
-
-    inline bool surrounds(double x) const {
-        return min < x && x < max;
+    if (x > max) {
+        return max;
     }
+    return x;
+  }
 
-    inline double clamp(double x) const {
-        if (x < min) {
-            return min;
-        }
-        if (x > max) {
-            return max;
-        }
-        return x;
-    }
+  inline double Size() const {
+    return max - min;
+  }
 
-    inline double size() const {
-        return max - min;
-    }
+  inline Interval Expand(double delta) const {
+    auto padding = delta / 2;
+    return Interval(min - padding, max + padding);
+  }
 
-    inline interval expand(double delta) const {
-        auto padding = delta / 2;
-        return interval(min - padding, max + padding);
-    }
-
-    static const interval empty, universe;
+  static const Interval kEmpty, kUniverse;
 };
 
-inline const interval interval::empty = interval(+constants::kInfinity, -constants::kInfinity);
-inline const interval interval::universe = interval(-constants::kInfinity, +constants::kInfinity);
+inline const Interval Interval::kEmpty = Interval(+constants::kInfinity, -constants::kInfinity);
+inline const Interval Interval::kUniverse = Interval(-constants::kInfinity, +constants::kInfinity);
 
-inline interval operator+(const interval& ival, double displacement) {
-    return interval(ival.min + displacement, ival.max + displacement);
+inline Interval operator+(const Interval& ival, double displacement) {
+  return Interval(ival.min + displacement, ival.max + displacement);
 }
 
-inline interval operator+(double displacement, const interval& ival) {
-    return ival + displacement;
+inline Interval operator+(double displacement, const Interval& ival) {
+  return ival + displacement;
 }
-
-#endif//__INTERVAL_H__
