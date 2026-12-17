@@ -1,10 +1,10 @@
 #pragma once
 
+#include "angle.hpp"
 #include "bitmap.hpp"
 #include "colour.hpp"
+#include "hittable.hpp"
 #include "vec3.hpp"
-
-#include "hittable.h"
 
 #include <taskflow/taskflow.hpp>
 
@@ -38,14 +38,14 @@ public:
   double focus_dist = 10; // distance from Camera lookfrom to perfect focus
 
   void Initialize();
-  void Render(const hittable& world, tf::Subflow& subflow, Bitmap& out_bmp);
+  void Render(const Hittable& world, tf::Subflow& subflow, Bitmap& out_bmp);
   void Cancel();
   bool IsRendering() const;
   bool IsComplete() const;
   Dimensions GetImageDimensions() const;
 
 private:
-  Colour RayColour(const Ray& r, int depth, const hittable& world) const;
+  Colour RayColour(const Ray& r, int depth, const Hittable& world) const;
   Ray GetRay(int i, int j) const;
   Point3 DefocusDiskSample() const;
   Vec3 PixelSampleSquare() const;

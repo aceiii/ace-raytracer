@@ -2,13 +2,12 @@
 
 #include "angle.hpp"
 #include "colour.hpp"
+#include "hittable_list.hpp"
 #include "vec3.hpp"
-
-#include "hittable_list.h"
 
 
 struct SceneInfo {
-  hittable_list world;
+  HittableList world;
   Angle vfov{20.0};
   Point3 lookfrom = Point3(1, 0, 1);
   Point3 lookat = Point3(0, 0, 0);

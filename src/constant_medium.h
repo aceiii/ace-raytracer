@@ -3,38 +3,39 @@
 
 #include "colour.hpp"
 #include "constants.hpp"
+#include "isotropic.hpp"
+#include "material.hpp"
+#include "hittable.hpp"
 #include "random.hpp"
 
-#include "hittable.h"
-#include "material.h"
 #include "texture.h"
 
 #include <memory>
 #include <spdlog/spdlog.h>
 
 
-class constant_medium : public hittable {
+class constant_medium : public Hittable {
 public:
-    constant_medium(std::shared_ptr<hittable> b, double d, std::shared_ptr<texture> a)
+    constant_medium(std::shared_ptr<Hittable> b, double d, std::shared_ptr<texture> a)
         : boundary(b), phase_function(std::make_shared<isotropic>(a)), neg_inv_density(-1/d)
     {}
 
-    constant_medium(std::shared_ptr<hittable> b, double d, Colour c)
+    constant_medium(std::shared_ptr<Hittable> b, double d, Colour c)
         : boundary(b), phase_function(std::make_shared<isotropic>(c)), neg_inv_density(-1/d)
     {}
 
-    bool hit(const Ray& r, Interval ray_t, hit_record& rec) const override {
+    bool Hit(const Ray& r, Interval ray_t, HitRecord& rec) const override {
         // print samples when debugging when enableDebug set to true
         const bool enableDebug = false;
         const bool debugging = enableDebug && Random::Shared().NextDouble() < 0.00001;
 
-        hit_record rec1, rec2;
+        HitRecord rec1, rec2;
 
-        if (!boundary->hit(r, Interval::kUniverse, rec1)) {
+        if (!boundary->Hit(r, Interval::kUniverse, rec1)) {
             return false;
         }
 
-        if (!boundary->hit(r, Interval(rec1.t + 0.0001, constants::kInfinity), rec2)) {
+        if (!boundary->Hit(r, Interval(rec1.t + 0.0001, constants::kInfinity), rec2)) {
             return false;
         }
 
@@ -79,15 +80,15 @@ public:
         return true;
     }
 
-    Aabb bounding_box() const override {
-        return boundary->bounding_box();
+    Aabb BoundingBox() const override {
+        return boundary->BoundingBox();
     }
 
-    void draw(const DrawOptions& options) const override;
+    void Draw(const DrawOptions& options) const override;
 
 private:
-    std::shared_ptr<hittable> boundary;
-    std::shared_ptr<material> phase_function;
+    std::shared_ptr<Hittable> boundary;
+    std::shared_ptr<Material> phase_function;
     double neg_inv_density;
 };
 

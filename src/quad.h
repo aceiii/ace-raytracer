@@ -1,16 +1,16 @@
 #ifndef __QUAD_H__
 #define __QUAD_H__
 
+#include "hittable.hpp"
+#include "hittable_list.hpp"
+#include "material.hpp"
 #include "point3.hpp"
 #include "random.hpp"
 
-#include "hittable.h"
-#include "hittable_list.h"
 
-
-class quad : public hittable {
+class quad : public Hittable {
 public:
-  quad(const Point3& _Q, const Vec3& _u, const Vec3& _v, std::shared_ptr<material> m)
+  quad(const Point3& _Q, const Vec3& _u, const Vec3& _v, std::shared_ptr<Material> m)
     : Q(_Q), u(_u), v(_v), mat(m)
   {
     Vec3 n = Vec3::Cross(u, v);
@@ -18,18 +18,18 @@ public:
     D = Vec3::Dot(normal, Q.ToVec3());
     w = n / Vec3::Dot(n, n);
 
-    set_bounding_box();
+    SetBoundingBox();
   }
 
-  virtual void set_bounding_box() {
+  virtual void SetBoundingBox() {
     bbox = Aabb(Q, Q + u + v).Pad();
   }
 
-  Aabb bounding_box() const override {
+  Aabb BoundingBox() const override {
     return bbox;
   }
 
-  bool hit(const Ray&r, Interval ray_t, hit_record& rec) const override {
+  bool Hit(const Ray&r, Interval ray_t, HitRecord& rec) const override {
     auto denom = Vec3::Dot(normal, r.GetDirection());
 
     // no hit if ray is parallel to plane
@@ -56,12 +56,12 @@ public:
     rec.t = t;
     rec.p = intersection;
     rec.mat = mat;
-    rec.set_face_normal(r, normal);
+    rec.SetFaceNormal(r, normal);
 
     return true;
   }
 
-  virtual bool is_interior(double a, double b, hit_record& rec) const {
+  virtual bool is_interior(double a, double b, HitRecord& rec) const {
     // given the point in the plane coordinates, return false if it is outside the
     // primitive, otherwise set the hit record uv coords and return true
 
@@ -74,36 +74,17 @@ public:
     return true;
   }
 
-  void draw(const DrawOptions& options) const override;
+  void Draw(const DrawOptions& options) const override;
 
 private:
   Point3 Q;
   Vec3 u, v;
-  std::shared_ptr<material> mat;
+  std::shared_ptr<Material> mat;
   Aabb bbox;
   Vec3 normal;
   double D;
   Vec3 w;
 };
 
-inline std::shared_ptr<hittable_list> box(const Point3& a, const Point3& b, std::shared_ptr<material> mat) {
-  auto sides = std::make_shared<hittable_list>();
-
-  auto min = Point3(std::max(a.x, b.x), std::min(a.y, b.y), std::min(a.z, b.z));
-  auto max = Point3(std::max(a.x, b.x), std::max(a.y, b.y), std::max(a.z, b.z));
-
-  auto dx = Vec3(max.x - min.x, 0, 0);
-  auto dy = Vec3(0, max.y - min.y, 0);
-  auto dz = Vec3(0, 0, max.z - min.z);
-
-  sides->add(std::make_shared<quad>(Point3(min.x, min.y, max.z),  dx,  dy, mat)); // front
-  sides->add(std::make_shared<quad>(Point3(max.x, min.y, max.z), -dz,  dy, mat)); // right
-  sides->add(std::make_shared<quad>(Point3(max.x, min.y, min.z), -dx,  dy, mat)); // back
-  sides->add(std::make_shared<quad>(Point3(min.x, min.y, min.z),  dz,  dy, mat)); // left
-  sides->add(std::make_shared<quad>(Point3(min.x, max.y, max.z),  dx, -dz, mat)); // top
-  sides->add(std::make_shared<quad>(Point3(min.x, min.y, min.z),  dx,  dz, mat)); // bottom
-
-  return sides;
-}
 
 #endif//__QUAD_H__

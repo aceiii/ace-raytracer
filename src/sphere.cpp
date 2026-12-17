@@ -1,10 +1,13 @@
-#include "sphere.h"
-#include "material.h"
-
 #include "constants.hpp"
+#include "material.hpp"
+
+#include "sphere.h"
+
+#include <spdlog/spdlog.h>
 #include <spdlog/fmt/bundled/core.h>
 
-sphere::sphere(Point3 _center, double _radius, std::shared_ptr<material> _material)
+
+sphere::sphere(Point3 _center, double _radius, std::shared_ptr<Material> _material)
   : center1(_center), radius(_radius), mat(_material)
 {
   auto rvec = Vec3(radius, radius, radius);
@@ -14,7 +17,7 @@ sphere::sphere(Point3 _center, double _radius, std::shared_ptr<material> _materi
   spdlog::trace("Creating bounding box from ({:0.2f},{:0.2f},{:0.2f}) to ({:0.2f},{:0.2f},{:0.2f})", bbox.x.min, bbox.y.min, bbox.z.min, bbox.x.max, bbox.y.max, bbox.z.max);
 }
 
-sphere::sphere(Point3 _center1, Point3 _center2, double _radius, std::shared_ptr<material> _material)
+sphere::sphere(Point3 _center1, Point3 _center2, double _radius, std::shared_ptr<Material> _material)
     : center1(_center1), radius(_radius), mat(_material), is_moving(true)
 {
   auto rvec = Vec3(radius, radius, radius);
@@ -25,7 +28,7 @@ sphere::sphere(Point3 _center1, Point3 _center2, double _radius, std::shared_ptr
   center_vec = _center2 - _center1;
 }
 
-bool sphere::hit(const Ray& r, Interval ray_t, hit_record& rec) const {
+bool sphere::Hit(const Ray& r, Interval ray_t, HitRecord& rec) const {
   Point3 center0 = is_moving ? sphere::center(r.GetTime()) : center1;
   Vec3 oc = r.GetOrigin() - center0;
   auto a = r.GetDirection().LengthSquared();
@@ -34,7 +37,7 @@ bool sphere::hit(const Ray& r, Interval ray_t, hit_record& rec) const {
 
   auto discriminant = half_b * half_b - a * c;
   if (discriminant < 0) {
-      return false;
+    return false;
   }
 
   auto sqrtd = sqrt(discriminant);
@@ -42,23 +45,23 @@ bool sphere::hit(const Ray& r, Interval ray_t, hit_record& rec) const {
   // Find nearest root that lies in acceptable range
   auto root = (-half_b - sqrtd) / a;
   if (!ray_t.Surrounds(root)) {
-      root = (-half_b + sqrtd) / a;
-      if (!ray_t.Surrounds(root)) {
-          return false;
-      }
+    root = (-half_b + sqrtd) / a;
+    if (!ray_t.Surrounds(root)) {
+      return false;
+    }
   }
 
   rec.t = root;
   rec.p = r.at(rec.t);
   Vec3 outward_normal = (rec.p - center0) / radius;
-  rec.set_face_normal(r, outward_normal);
+  rec.SetFaceNormal(r, outward_normal);
   get_sphere_uv(Point3::FromVec3(outward_normal), rec.u, rec.v);
   rec.mat = mat;
 
   return true;
 }
 
-Aabb sphere::bounding_box() const {
+Aabb sphere::BoundingBox() const {
   return bbox;
 }
 

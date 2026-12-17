@@ -1,15 +1,15 @@
 #include "application.hpp"
 #include "bitmap.hpp"
+#include "bvh_node.hpp"
 #include "draw_options.hpp"
+#include "hittable_list.hpp"
+#include "material.hpp"
 #include "random.hpp"
 #include "raylib.hpp"
 #include "scenes.hpp"
 #include "utils.hpp"
 
-#include "bvh.h"
 #include "constant_medium.h"
-#include "hittable_list.h"
-#include "material.h"
 #include "quad.h"
 #include "sphere.h"
 #include "texture.h"
@@ -71,7 +71,7 @@ int Application::Run(args::Config config) {
 
 bool Application::Initialize() {
   auto scene = scene::GetAvailableScenes()[0].build();
-  world_ = std::make_unique<hittable_list>(std::make_shared<bvh_node>(scene.world));
+  world_ = std::make_unique<HittableList>(std::make_shared<BvhNode>(scene.world));
 
   camera_ = std::make_unique<Camera>();
   camera_->aspect_ratio = 16.0 / 9.0;
@@ -164,7 +164,7 @@ void Application::Render() {
   DrawOptions options = {
       enable_debug,
   };
-  world_->draw(options);
+  world_->Draw(options);
   raylib::EndMode3D();
 
   raylib::DrawTexture(renderedTexture, 0, 0, raylib::WHITE);

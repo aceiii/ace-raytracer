@@ -1,10 +1,9 @@
 #include "camera.hpp"
 #include "constants.hpp"
+#include "hittable.hpp"
+#include "material.hpp"
 #include "random.hpp"
 #include "timer.hpp"
-
-#include "hittable.h"
-#include "material.h"
 
 #include <thread>
 #include <memory>
@@ -71,7 +70,7 @@ void Camera::Initialize() {
   spdlog::info("  max depth: {}", styled(max_depth, fg(color::aqua)));
 }
 
-void Camera::Render(const hittable& world, tf::Subflow& subflow, Bitmap& out_bmp) {
+void Camera::Render(const Hittable& world, tf::Subflow& subflow, Bitmap& out_bmp) {
   using namespace fmt;
 
   Timer time;
@@ -144,8 +143,8 @@ Dimensions Camera::GetImageDimensions() const {
   return { image_width, image_height_ };
 }
 
-Colour Camera::RayColour(const Ray& r, int depth, const hittable& world) const {
-  hit_record rec;
+Colour Camera::RayColour(const Ray& r, int depth, const Hittable& world) const {
+  HitRecord rec;
 
   // no more bounces, no more light
   if (depth < 0) {
@@ -153,15 +152,15 @@ Colour Camera::RayColour(const Ray& r, int depth, const hittable& world) const {
   }
 
   // if ray hits nothing, return background colour
-  if (!world.hit(r, Interval(0.001, constants::kInfinity), rec)) {
+  if (!world.Hit(r, Interval(0.001, constants::kInfinity), rec)) {
     return background;
   }
 
   Ray scattered;
   Colour attenuation;
-  Colour colour_from_emission = rec.mat->emitted(rec.u, rec.v, rec.p);
+  Colour colour_from_emission = rec.mat->Emitted(rec.u, rec.v, rec.p);
 
-  if (!rec.mat->scatter(r, rec, attenuation, scattered)) {
+  if (!rec.mat->Scatter(r, rec, attenuation, scattered)) {
     return colour_from_emission;
   }
 
