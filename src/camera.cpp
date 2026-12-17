@@ -1,13 +1,10 @@
 #include "camera.hpp"
-#include "colour.hpp"
 #include "constants.hpp"
 #include "random.hpp"
 #include "timer.hpp"
-#include "vec3.hpp"
 
 #include "hittable.h"
 #include "material.h"
-#include "bitmap.h"
 
 #include <thread>
 #include <memory>
@@ -74,7 +71,7 @@ void Camera::Initialize() {
   spdlog::info("  max depth: {}", styled(max_depth, fg(color::aqua)));
 }
 
-void Camera::Render(const hittable& world, tf::Subflow& subflow, bitmap& out_bmp) {
+void Camera::Render(const hittable& world, tf::Subflow& subflow, Bitmap& out_bmp) {
   using namespace fmt;
 
   Timer time;
@@ -110,7 +107,7 @@ void Camera::Render(const hittable& world, tf::Subflow& subflow, bitmap& out_bmp
             col += RayColour(r, max_depth, world);
           }
 
-          Pixel& px = out_bmp.pixel_at(x, y);
+          Pixel& px = out_bmp.At(x, y);
 
           WritePixel(px, col, samples_per_pixel);
           spdlog::trace("output pixel at ({}, {}) -> ({}, {}, {})", x, y, px.r, px.g, px.b);

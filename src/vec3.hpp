@@ -38,11 +38,11 @@ struct Vec3 {
     return *this *= 1/t;
   }
 
-  double GetLength() const {
-    return std::sqrt(GetLengthSquared());
+  double Length() const {
+    return std::sqrt(LengthSquared());
   }
 
-  inline double GetLengthSquared() const {
+  inline double LengthSquared() const {
     return e[0] * e[0] + e[1] * e[1] + e[2] * e[2];
   }
 

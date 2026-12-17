@@ -27,7 +27,7 @@ SceneInfo RandomSpheres() {
       auto choose_mat = Random::Shared().NextDouble();
       auto center = Point3(a + 0.9 * Random::Shared().NextDouble(), 0.2, b + 0.9 * Random::Shared().NextDouble());
 
-      if ((center - Point3(4, 0.2, 0)).GetLength() > 0.9) {
+      if ((center - Point3(4, 0.2, 0)).Length() > 0.9) {
         std::shared_ptr<material> sphere_material;
 
         if (choose_mat < 0.8) {

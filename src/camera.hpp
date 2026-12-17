@@ -1,10 +1,10 @@
 #pragma once
 
+#include "bitmap.hpp"
 #include "colour.hpp"
 #include "vec3.hpp"
 
 #include "hittable.h"
-#include "bitmap.h"
 
 #include <taskflow/taskflow.hpp>
 
@@ -38,7 +38,7 @@ public:
   double focus_dist = 10; // distance from Camera lookfrom to perfect focus
 
   void Initialize();
-  void Render(const hittable& world, tf::Subflow& subflow, bitmap& out_bmp);
+  void Render(const hittable& world, tf::Subflow& subflow, Bitmap& out_bmp);
   void Cancel();
   bool IsRendering() const;
   bool IsComplete() const;

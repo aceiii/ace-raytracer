@@ -13,7 +13,7 @@ Vec3 Vec3::Cross(const Vec3& u, const Vec3& v) {
 }
 
 Vec3 Vec3::UnitVector(const Vec3& v) {
-  return v / v.GetLength();
+  return v / v.Length();
 }
 
 Vec3 Vec3::Random() {
@@ -27,7 +27,7 @@ Vec3 Vec3::Random(double min, double max) {
 Vec3 Vec3::RandomInUnitDisk() {
   while (true) {
     auto p = Vec3(Random::Shared().NextDouble(-1, 1), Random::Shared().NextDouble(-1, 1), 0);
-    if (p.GetLengthSquared() < 1) {
+    if (p.LengthSquared() < 1) {
       return p;
     }
   }
@@ -36,7 +36,7 @@ Vec3 Vec3::RandomInUnitDisk() {
 Vec3 Vec3::RandomInUnitSphere() {
   while (true) {
     auto p = Vec3::Random(-1, 1);
-    if (p.GetLengthSquared() < 1) {
+    if (p.LengthSquared() < 1) {
       return p;
     }
   }
@@ -61,6 +61,6 @@ Vec3 Vec3::Reflect(const Vec3& v, const Vec3& n) {
 Vec3 Vec3::Refract(const Vec3& uv, const Vec3& n, double etai_over_etat) {
   auto cos_theta = fmin(Dot(-uv, n), 1.0);
   Vec3 r_out_perp = etai_over_etat * (uv + cos_theta * n);
-  Vec3 r_out_parallel = -std::sqrt(fabs(1.0 - r_out_perp.GetLengthSquared())) * n;
+  Vec3 r_out_parallel = -std::sqrt(fabs(1.0 - r_out_perp.LengthSquared())) * n;
   return r_out_perp + r_out_parallel;
 }

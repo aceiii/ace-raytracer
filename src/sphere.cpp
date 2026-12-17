@@ -28,9 +28,9 @@ sphere::sphere(Point3 _center1, Point3 _center2, double _radius, std::shared_ptr
 bool sphere::hit(const Ray& r, Interval ray_t, hit_record& rec) const {
   Point3 center0 = is_moving ? sphere::center(r.GetTime()) : center1;
   Vec3 oc = r.GetOrigin() - center0;
-  auto a = r.GetDirection().GetLengthSquared();
+  auto a = r.GetDirection().LengthSquared();
   auto half_b = Vec3::Dot(oc, r.GetDirection());
-  auto c = oc.GetLengthSquared() - radius * radius;
+  auto c = oc.LengthSquared() - radius * radius;
 
   auto discriminant = half_b * half_b - a * c;
   if (discriminant < 0) {

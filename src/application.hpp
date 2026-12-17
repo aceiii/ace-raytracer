@@ -1,9 +1,9 @@
 #pragma once
 
 #include "args.hpp"
-
+#include "bitmap.hpp"
 #include "camera.hpp"
-#include "bitmap.h"
+
 #include "hittable_list.h"
 
 #include <memory>
@@ -26,7 +26,7 @@ private:
   std::unique_ptr<tf::Executor> executor_;
   tf::Future<void> future_;
   std::unique_ptr<Camera> camera_;
-  std::unique_ptr<bitmap> bmp_;
+  std::unique_ptr<Bitmap> bmp_;
   std::unique_ptr<hittable_list> world_;
 };
 

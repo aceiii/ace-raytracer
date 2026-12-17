@@ -1,11 +1,11 @@
 #include "application.hpp"
+#include "bitmap.hpp"
 #include "draw_options.hpp"
 #include "random.hpp"
 #include "raylib.hpp"
 #include "scenes.hpp"
 #include "utils.hpp"
 
-#include "bitmap.h"
 #include "bvh.h"
 #include "constant_medium.h"
 #include "hittable_list.h"
@@ -88,7 +88,7 @@ bool Application::Initialize() {
   camera_->Initialize();
 
   auto dims = camera_->GetImageDimensions();
-  bmp_ = std::make_unique<bitmap>(dims.width, dims.height);
+  bmp_ = std::make_unique<Bitmap>(dims.width, dims.height);
 
   executor_ = std::make_unique<tf::Executor>(config_.num_threads);
 
@@ -132,7 +132,7 @@ void Application::Update(float dt) {
     show_panel = !show_panel;
     enable_move = !show_panel && !camera_->IsRendering();
     if (enable_move) {
-      bmp_->clear();
+      bmp_->Clear();
     }
   }
 
@@ -140,12 +140,12 @@ void Application::Update(float dt) {
     raylib::UpdateCamera(&cam3d, raylib::CAMERA_THIRD_PERSON);
   }
 
-  raylib::UpdateTexture(renderedTexture, bmp_->data);
+  raylib::UpdateTexture(renderedTexture, bmp_->Pixels().data());
 }
 
 void Application::Render() {
   auto restart_render = [&, this]() {
-    bmp_->clear();
+    bmp_->Clear();
     camera_->Cancel();
     if (future_.valid()) {
       future_.wait();

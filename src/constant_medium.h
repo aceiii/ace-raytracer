@@ -57,7 +57,7 @@ public:
             rec1.t = 0;
         }
 
-        auto ray_length = r.GetDirection().GetLength();
+        auto ray_length = r.GetDirection().Length();
         auto distance_inside_boundary = (rec2.t - rec1.t) * ray_length;
         auto hit_distance = neg_inv_density * log(Random::Shared().NextDouble());
 
