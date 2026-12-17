@@ -8,7 +8,7 @@ sphere::sphere(Point3 _center, double _radius, std::shared_ptr<material> _materi
     :center1(_center), radius(_radius), mat(_material)
 {
   auto rvec = Vec3(radius, radius, radius);
-  bbox = aabb(center1 - rvec, center1 + rvec);
+  bbox = Aabb(center1 - rvec, center1 + rvec);
 
   spdlog::trace("Creating sphere at ({:0.2f},{:0.2f},{:0.2f}) with radius {:0.2f}", center1.x, center1.y, center1.z, radius);
   spdlog::trace("Creating bounding box from ({:0.2f},{:0.2f},{:0.2f}) to ({:0.2f},{:0.2f},{:0.2f})", bbox.x.min, bbox.y.min, bbox.z.min, bbox.x.max, bbox.y.max, bbox.z.max);
@@ -18,9 +18,9 @@ sphere::sphere(Point3 _center1, Point3 _center2, double _radius, std::shared_ptr
     : center1(_center1), radius(_radius), mat(_material), is_moving(true)
 {
   auto rvec = Vec3(radius, radius, radius);
-  aabb box1(_center1 - rvec, _center1 + rvec);
-  aabb box2(_center2 - rvec, _center2 + rvec);
-  bbox = aabb(box1, box2);
+  Aabb box1(_center1 - rvec, _center1 + rvec);
+  Aabb box2(_center2 - rvec, _center2 + rvec);
+  bbox = Aabb(box1, box2);
 
   center_vec = _center2 - _center1;
 }
@@ -58,7 +58,7 @@ bool sphere::hit(const Ray& r, interval ray_t, hit_record& rec) const {
   return true;
 }
 
-aabb sphere::bounding_box() const {
+Aabb sphere::bounding_box() const {
   return bbox;
 }
 

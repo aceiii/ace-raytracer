@@ -79,7 +79,7 @@ public:
         return true;
     }
 
-    aabb bounding_box() const override {
+    Aabb bounding_box() const override {
         return boundary->bounding_box();
     }
 

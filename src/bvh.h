@@ -43,11 +43,11 @@ public:
             right = std::make_shared<bvh_node>(objects, mid, end);
         }
 
-        bbox = aabb(left->bounding_box(), right->bounding_box());
+        bbox = Aabb(left->bounding_box(), right->bounding_box());
     }
 
     bool hit(const Ray& r, interval ray_t, hit_record& rec) const override {
-        if (!bbox.hit(r, ray_t)) {
+        if (!bbox.Hit(r, ray_t)) {
             return false;
         }
 
@@ -57,7 +57,7 @@ public:
         return hit_left || hit_right;
     }
 
-    aabb bounding_box() const override {
+    Aabb bounding_box() const override {
         return bbox;
     }
 
@@ -66,10 +66,10 @@ public:
 private:
     std::shared_ptr<hittable> left;
     std::shared_ptr<hittable> right;
-    aabb bbox;
+    Aabb bbox;
 
     static inline bool box_compare(const std::shared_ptr<hittable> a, const std::shared_ptr<hittable> b, int axis_index) {
-        return a->bounding_box().axis(axis_index).min < b->bounding_box().axis(axis_index).min;
+        return a->bounding_box().Axis(axis_index).min < b->bounding_box().Axis(axis_index).min;
     }
 
     static inline bool box_x_compare(const std::shared_ptr<hittable> a, const std::shared_ptr<hittable> b) {

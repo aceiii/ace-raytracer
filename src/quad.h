@@ -22,10 +22,10 @@ public:
   }
 
   virtual void set_bounding_box() {
-    bbox = aabb(Q, Q + u + v).pad();
+    bbox = Aabb(Q, Q + u + v).Pad();
   }
 
-  aabb bounding_box() const override {
+  Aabb bounding_box() const override {
     return bbox;
   }
 
@@ -80,7 +80,7 @@ private:
   Point3 Q;
   Vec3 u, v;
   std::shared_ptr<material> mat;
-  aabb bbox;
+  Aabb bbox;
   Vec3 normal;
   double D;
   Vec3 w;

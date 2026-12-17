@@ -39,7 +39,7 @@ public:
   virtual ~hittable() = default;
 
   virtual bool hit(const Ray& r, interval ray_t, hit_record& rec) const = 0;
-  virtual aabb bounding_box() const = 0;
+  virtual Aabb bounding_box() const = 0;
 
   virtual void draw(const DrawOptions& options) const = 0;
 };
@@ -66,7 +66,7 @@ public:
     return true;
   }
 
-  aabb bounding_box() const override {
+  Aabb bounding_box() const override {
     return bbox;
   }
 
@@ -75,7 +75,7 @@ public:
 private:
   std::shared_ptr<hittable> object;
   Vec3 offset;
-  aabb bbox;
+  Aabb bbox;
 };
 
 class rotate_y : public hittable {
@@ -141,7 +141,7 @@ public:
     return true;
   }
 
-  aabb bounding_box() const override {
+  Aabb bounding_box() const override {
     return bbox;
   }
 
@@ -152,7 +152,7 @@ private:
   double sin_theta;
   double cos_theta;
   Angle angle_;
-  aabb bbox;
+  Aabb bbox;
 };
 
 #endif// __HITTABLE_H__

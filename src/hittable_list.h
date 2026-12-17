@@ -17,12 +17,12 @@ public:
     void clear();
     void add(std::shared_ptr<hittable> object);
     bool hit(const Ray& r, interval ray_t, hit_record& rec) const override;
-    inline aabb bounding_box() const override { return bbox; }
+    inline Aabb bounding_box() const override { return bbox; }
 
     void draw(const DrawOptions& options) const override;
 
 private:
-    aabb bbox;
+    Aabb bbox;
 };
 
 #endif//__HITTABLE_LIST_H__

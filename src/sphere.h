@@ -17,7 +17,7 @@ public:
     sphere(Point3 _center1, Point3 _center2, double _radius, std::shared_ptr<material> _material);
 
     bool hit(const Ray& r, interval ray_t, hit_record& rec) const override;
-    aabb bounding_box() const override;
+    Aabb bounding_box() const override;
     void draw(const DrawOptions& options) const override;
 
 private:
@@ -26,7 +26,7 @@ private:
     std::shared_ptr<material> mat;
     bool is_moving;
     Vec3 center_vec;
-    aabb bbox;
+    Aabb bbox;
 
     inline Point3 center(double time) const {
       return center1 + time * center_vec;

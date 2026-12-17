@@ -17,7 +17,7 @@ void hittable_list::clear() {
 
 void hittable_list::add(std::shared_ptr<hittable> object) {
     objects.push_back(object);
-    bbox = aabb(bbox, object->bounding_box());
+    bbox = Aabb(bbox, object->bounding_box());
 }
 
 bool hittable_list::hit(const Ray& r, interval ray_t, hit_record& rec) const {
