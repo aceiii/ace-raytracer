@@ -2,7 +2,7 @@
 #define __BITMAP_H__
 
 #include "pixel.hpp"
-#include "timing.h"
+#include "timer.hpp"
 
 #include <spdlog/spdlog.h>
 #include <spdlog/fmt/bundled/color.h>

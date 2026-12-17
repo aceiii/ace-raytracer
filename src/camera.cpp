@@ -2,12 +2,12 @@
 #include "colour.hpp"
 #include "constants.hpp"
 #include "random.hpp"
+#include "timer.hpp"
 #include "vec3.hpp"
 
 #include "hittable.h"
 #include "material.h"
 #include "bitmap.h"
-#include "timing.h"
 
 #include <thread>
 #include <memory>
