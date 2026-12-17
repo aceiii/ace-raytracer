@@ -77,7 +77,7 @@ void Camera::Initialize() {
 void Camera::Render(const hittable& world, tf::Subflow& subflow, bitmap& out_bmp) {
   using namespace fmt;
 
-  timer time;
+  Timer time;
 
   spdlog::info("IsRendering scene...");
 
@@ -96,7 +96,7 @@ void Camera::Render(const hittable& world, tf::Subflow& subflow, bitmap& out_bmp
 
   for (auto& curr_chunk : chunks) {
     for (int y = curr_chunk.y1; y < curr_chunk.y2 && !stopped_; y += 1) {
-      timer row_time;
+      Timer row_time;
 
       for (int x = curr_chunk.x1; x < curr_chunk.x2 && !stopped_; x += 1) {
         auto task = subflow.emplace([&, x, y, this]() {
@@ -126,7 +126,7 @@ void Camera::Render(const hittable& world, tf::Subflow& subflow, bitmap& out_bmp
   }
 
   done_ = true;
-  auto diff = time.duration<timer::milliseconds>();
+  auto diff = time.Duration<Timer::milliseconds>();
   spdlog::info("IsRendering completed in {}", format(fg(color::aqua), "{:.2f}ms", diff));
 }
 
