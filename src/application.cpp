@@ -13,6 +13,7 @@
 #include "hittable/sphere.hpp"
 #include "texture/texture.hpp"
 
+#include <spdlog/spdlog.h>
 #include <spdlog/fmt/std.h>
 
 

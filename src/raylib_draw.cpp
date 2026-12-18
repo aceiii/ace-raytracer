@@ -12,6 +12,8 @@
 #include "random.hpp"
 #include "vec3.hpp"
 
+#include <spdlog/spdlog.h>
+
 
 using namespace raylib;
 
