@@ -12,14 +12,14 @@ public:
     int samples = 1000;
     Point3 p(0, 0, 0);
     for (int i = 0; i < samples; i += 1) {
-        col_ = col_ + albedo_->value(Random::Shared().NextDouble(0, 1), Random::Shared().NextDouble(0, 1), p);
+        col_ = col_ + albedo_->Value(Random::Shared().NextDouble(0, 1), Random::Shared().NextDouble(0, 1), p);
     }
     col_ = col_ / samples;
   }
 
   bool Scatter(const Ray& r_in, const HitRecord& rec, Colour& attenuation, Ray& scattered) const override {
     scattered = Ray(rec.p, Vec3::RandomInUnitVector(), r_in.GetTime());
-    attenuation = albedo_->value(rec.u, rec.v, rec.p);
+    attenuation = albedo_->Value(rec.u, rec.v, rec.p);
     return true;
   }
 

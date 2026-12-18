@@ -9,7 +9,7 @@ class image_texture : public Texture {
 public:
   image_texture(const char* filename) : image(filename) {}
 
-  Colour value(double u, double v, const Point3& p) const override {
+  Colour Value(double u, double v, const Point3& p) const override {
     // if no texture data return solid cyan for debugging purposes
     if (image.height() <= 0) {
       return Colour{0, 1, 1};

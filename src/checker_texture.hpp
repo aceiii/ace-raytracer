@@ -13,13 +13,13 @@ public:
   checker_texture(double _scale, Colour c1, Colour c2)
     : inv_scale(1.0 / _scale), even(std::make_shared<solid_colour>(c1)), odd(std::make_shared<solid_colour>(c2)) {}
 
-  Colour value(double u, double v, const Point3& p) const override {
+  Colour Value(double u, double v, const Point3& p) const override {
     auto x_int = static_cast<int>(std::floor(inv_scale * p.x));
     auto y_int = static_cast<int>(std::floor(inv_scale * p.y));
     auto z_int = static_cast<int>(std::floor(inv_scale * p.z));
 
     bool is_even = (x_int + y_int + z_int) % 2 == 0;
-    return is_even ? even->value(u, v, p) : odd->value(u, v, p);
+    return is_even ? even->Value(u, v, p) : odd->Value(u, v, p);
   }
 
 private:

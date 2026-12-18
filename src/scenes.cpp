@@ -130,7 +130,7 @@ SceneInfo Earth() {
 SceneInfo TwoPerlinSpheres() {
   SceneInfo scene;
 
-  auto pertext = std::make_shared<noise_texture>(4);
+  auto pertext = std::make_shared<NoiseTexture>(4);
   scene.world.Add(std::make_shared<Sphere>(Point3(0, -1000, 0), 1000, std::make_shared<Lambertian>(pertext)));
   scene.world.Add(std::make_shared<Sphere>(Point3(0, 2, 0), 2, std::make_shared<Lambertian>(pertext)));
 
@@ -174,7 +174,7 @@ SceneInfo Quads() {
 SceneInfo SimpleLight() {
   SceneInfo scene;
 
-  auto pertext = std::make_shared<noise_texture>(4);
+  auto pertext = std::make_shared<NoiseTexture>(4);
   scene.world.Add(std::make_shared<Sphere>(Point3(0, -1000, 0), 1000, std::make_shared<Lambertian>(pertext)));
   scene.world.Add(std::make_shared<Sphere>(Point3(0, 2, 0), 2, std::make_shared<Lambertian>(pertext)));
 
@@ -306,7 +306,7 @@ SceneInfo FinalScene() {
   auto emat = std::make_shared<Lambertian>(std::make_shared<image_texture>("earthmap.jpg"));
   scene.world.Add(std::make_shared<Sphere>(Point3(400, 200, 400), 100, emat));
 
-  auto pertext = std::make_shared<noise_texture>(0.1);
+  auto pertext = std::make_shared<NoiseTexture>(0.1);
   scene.world.Add(std::make_shared<Sphere>(Point3(220, 280, 300), 80, std::make_shared<Lambertian>(pertext)));
 
   HittableList boxes2;

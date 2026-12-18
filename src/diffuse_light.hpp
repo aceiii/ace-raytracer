@@ -17,7 +17,7 @@ public:
     }
 
     Colour Emitted(double u, double v, const Point3& p) const override {
-      return emit_->value(u, v, p);
+      return emit_->Value(u, v, p);
     }
 
     Colour GetColour() const override {
@@ -33,7 +33,7 @@ private:
     int samples = 1000;
     Point3 p(0, 0, 0);
     for (int i = 0; i < samples; i += 1) {
-      col_ = col_ + emit_->value(Random::Shared().NextDouble(0, 1), Random::Shared().NextDouble(0, 1), p);
+      col_ = col_ + emit_->Value(Random::Shared().NextDouble(0, 1), Random::Shared().NextDouble(0, 1), p);
     }
     col_ = Colour(
       std::clamp(col_.r / static_cast<double>(samples), 0.0, 1.0),
