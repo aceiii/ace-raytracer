@@ -16,7 +16,7 @@ static void WritePixel(Pixel &out, const Colour& col, int samples_per_pixel) {
 
   double scale = 1.0 / samples_per_pixel;
 
-  Colour linear = (col * scale).LinearToGamma(power);
+  Colour linear = (col * scale);//.LinearToGamma(power);
 
   static const Interval intensity(0.0, 0.99999);
 

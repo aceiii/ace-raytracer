@@ -1,6 +1,7 @@
 #pragma once
 
 #include "texture.hpp"
+#include "../pixel.hpp"
 #include "../rtw_image.hpp"
 
 
@@ -20,10 +21,9 @@ public:
 
     auto i = static_cast<int>(u * image_.Width());
     auto j = static_cast<int>(v * image_.Height());
-    auto Pixel = image_.PixelDataAt(i, j);
+    Pixel pixel = image_.PixelAt(i, j);
 
-    auto colour_scale = 1.0 / 255.0;
-    return Colour{colour_scale * Pixel[0], colour_scale * Pixel[1], colour_scale * Pixel[2]};
+    return Colour::FromPixel(pixel);//.GammaToLinear(2.2);
   }
 
 private:

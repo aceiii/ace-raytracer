@@ -1,5 +1,6 @@
 #pragma once
 
+#include "pixel.hpp"
 #include "point3.hpp"
 #include "vec3.hpp"
 
@@ -12,6 +13,11 @@ struct Colour {
 
   static Colour FromVec3(const Vec3& v) {
     return Colour{v.x(), v.y(), v.z()};
+  }
+
+  static Colour FromPixel(const Pixel& p) {
+    const double scale = 1.0 / 255.0;
+    return Colour{p.r * scale, p.g * scale, p.b * scale, p.a * scale};
   }
 
   static Colour Lerp(const Colour& start, const Colour& end, double between) {
