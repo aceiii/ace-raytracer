@@ -1,18 +1,17 @@
 #include "application.hpp"
 #include "bitmap.hpp"
-#include "bvh_node.hpp"
 #include "draw_options.hpp"
-#include "hittable_list.hpp"
-#include "material.hpp"
 #include "random.hpp"
 #include "raylib.hpp"
 #include "scenes.hpp"
 #include "utils.hpp"
-
-#include "constant_medium.hpp"
-#include "quad.hpp"
-#include "sphere.hpp"
-#include "texture.hpp"
+#include "material/material.hpp"
+#include "hittable/bvh_node.hpp"
+#include "hittable/constant_medium.hpp"
+#include "hittable/hittable_list.hpp"
+#include "hittable/quad.hpp"
+#include "hittable/sphere.hpp"
+#include "texture/texture.hpp"
 
 #include <spdlog/fmt/std.h>
 

@@ -1,7 +1,7 @@
 #pragma once
 
-#include "rtw_image.hpp"
 #include "texture.hpp"
+#include "../rtw_image.hpp"
 
 
 class ImageTexture : public Texture {

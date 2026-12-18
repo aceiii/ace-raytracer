@@ -1,7 +1,7 @@
 #pragma once
 
 #include "hittable.hpp"
-#include "interval.hpp"
+#include "../interval.hpp"
 
 #include <memory>
 #include <vector>

@@ -2,8 +2,8 @@
 
 #include "angle.hpp"
 #include "colour.hpp"
-#include "hittable_list.hpp"
 #include "vec3.hpp"
+#include "hittable/hittable_list.hpp"
 
 
 struct SceneInfo {

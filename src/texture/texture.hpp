@@ -1,7 +1,7 @@
 #pragma once
 
-#include "colour.hpp"
-#include "point3.hpp"
+#include "../colour.hpp"
+#include "../point3.hpp"
 
 
 class Texture {

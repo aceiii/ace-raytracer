@@ -1,9 +1,9 @@
 #include "camera.hpp"
 #include "constants.hpp"
-#include "hittable.hpp"
-#include "material.hpp"
 #include "random.hpp"
 #include "timer.hpp"
+#include "material/material.hpp"
+#include "hittable/hittable.hpp"
 
 #include <thread>
 #include <memory>

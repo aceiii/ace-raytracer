@@ -1,38 +1,37 @@
-#include "bvh_node.hpp"
 #include "draw_options.hpp"
-#include "hittable.hpp"
-#include "material.hpp"
+#include "hittable/bvh_node.hpp"
+#include "hittable/constant_medium.hpp"
+#include "hittable/hittable.hpp"
+#include "hittable/translate.hpp"
+#include "hittable/quad.hpp"
+#include "hittable/rotate_y.hpp"
+#include "hittable/sphere.hpp"
+#include "material/material.hpp"
 #include "ray.hpp"
 #include "raylib.hpp"
 #include "random.hpp"
-#include "rotate_y.hpp"
-#include "translate.hpp"
 #include "vec3.hpp"
-
-#include "constant_medium.hpp"
-#include "quad.hpp"
-#include "sphere.hpp"
 
 
 using namespace raylib;
 
 void BvhNode::Draw(const DrawOptions& options) const {
-    left_->Draw(options);
-    right_->Draw(options);
+  left_->Draw(options);
+  right_->Draw(options);
 
-    if (options.enable_debug) {
-        auto width = static_cast<float>(bbox_.x.Size());
-        auto height = static_cast<float>(bbox_.y.Size());
-        auto length = static_cast<float>(bbox_.z.Size());
+  if (options.enable_debug) {
+    auto width = static_cast<float>(bbox_.x.Size());
+    auto height = static_cast<float>(bbox_.y.Size());
+    auto length = static_cast<float>(bbox_.z.Size());
 
-        Vector3 pos {
-            static_cast<float>(bbox_.x.min) + (width / 2),
-            static_cast<float>(bbox_.y.min) + (height / 2),
-            static_cast<float>(bbox_.z.min) + (length / 2),
-        };
+    Vector3 pos {
+      static_cast<float>(bbox_.x.min) + (width / 2),
+      static_cast<float>(bbox_.y.min) + (height / 2),
+      static_cast<float>(bbox_.z.min) + (length / 2),
+    };
 
-        DrawCubeWires(pos, width, height, length, RAYWHITE);
-    }
+    DrawCubeWires(pos, width, height, length, RAYWHITE);
+  }
 }
 
 void Quad::Draw(const DrawOptions& options) const {

@@ -1,7 +1,6 @@
 #include "hittable.hpp"
 #include "hittable_list.hpp"
-#include "interval.hpp"
-
+#include "../interval.hpp"
 
 #include <memory>
 #include <vector>

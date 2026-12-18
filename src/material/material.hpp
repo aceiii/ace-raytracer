@@ -1,8 +1,8 @@
 #pragma once
 
-#include "colour.hpp"
-#include "ray.hpp"
-#include "point3.hpp"
+#include "../colour.hpp"
+#include "../ray.hpp"
+#include "../point3.hpp"
 
 
 class HitRecord;

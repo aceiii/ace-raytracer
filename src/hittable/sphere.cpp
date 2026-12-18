@@ -1,7 +1,6 @@
-#include "constants.hpp"
-#include "material.hpp"
-
 #include "sphere.hpp"
+#include "../constants.hpp"
+#include "../material/material.hpp"
 
 #include <spdlog/spdlog.h>
 #include <spdlog/fmt/bundled/core.h>

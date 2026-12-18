@@ -3,8 +3,8 @@
 #include "angle.hpp"
 #include "bitmap.hpp"
 #include "colour.hpp"
-#include "hittable.hpp"
 #include "vec3.hpp"
+#include "hittable/hittable.hpp"
 
 #include <taskflow/taskflow.hpp>
 

@@ -1,13 +1,12 @@
 #pragma once
 
-#include "colour.hpp"
-#include "constants.hpp"
-#include "isotropic.hpp"
-#include "material.hpp"
 #include "hittable.hpp"
-#include "random.hpp"
-
-#include "texture.hpp"
+#include "../colour.hpp"
+#include "../constants.hpp"
+#include "../random.hpp"
+#include "../material/isotropic.hpp"
+#include "../material/material.hpp"
+#include "../texture/texture.hpp"
 
 #include <memory>
 #include <spdlog/spdlog.h>

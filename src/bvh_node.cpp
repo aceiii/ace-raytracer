@@ -1,4 +1,7 @@
-#include "bvh_node.hpp"
+#include "hittable/bvh_node.hpp"
+#include "random.hpp"
+
+#include <spdlog/spdlog.h>
 
 
 static inline bool BoxCompare(const std::shared_ptr<Hittable> a, const std::shared_ptr<Hittable> b, int axis_index) {

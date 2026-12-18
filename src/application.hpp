@@ -3,7 +3,7 @@
 #include "args.hpp"
 #include "bitmap.hpp"
 #include "camera.hpp"
-#include "hittable_list.hpp"
+#include "hittable/hittable_list.hpp"
 
 #include <memory>
 #include <taskflow/taskflow.hpp>

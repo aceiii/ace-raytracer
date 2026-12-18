@@ -2,12 +2,7 @@
 
 #include "hittable.hpp"
 #include "hittable_list.hpp"
-#include "random.hpp"
-#include "ray.hpp"
-
-
-#include <algorithm>
-#include <spdlog/spdlog.h>
+#include "../ray.hpp"
 
 
 class BvhNode : public Hittable {
