@@ -10,7 +10,7 @@
 #include "utils.hpp"
 
 #include "constant_medium.hpp"
-#include "quad.h"
+#include "quad.hpp"
 #include "sphere.h"
 #include "texture.hpp"
 

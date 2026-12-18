@@ -10,7 +10,7 @@
 #include "vec3.hpp"
 
 #include "constant_medium.hpp"
-#include "quad.h"
+#include "quad.hpp"
 #include "sphere.h"
 
 
@@ -35,8 +35,8 @@ void BvhNode::Draw(const DrawOptions& options) const {
     }
 }
 
-void quad::Draw(const DrawOptions& options) const {
-  Colour mat_col = mat->GetColour();
+void Quad::Draw(const DrawOptions& options) const {
+  Colour mat_col = mat_->GetColour();
   raylib::Color col {
     static_cast<uint8_t>(mat_col.r * 255.999),
     static_cast<uint8_t>(mat_col.g * 255.999),
@@ -44,10 +44,10 @@ void quad::Draw(const DrawOptions& options) const {
     255,
   };
 
-  auto a = Q;
-  auto b = Q + u;
-  auto c = Q + v;
-  auto d = Q + u + v;
+  auto a = Q_;
+  auto b = Q_ + u_;
+  auto c = Q_ + v_;
+  auto d = Q_ + u_ + v_;
 
   Vector3 points[4] = {
     { static_cast<float>(a.x), static_cast<float>(a.y), static_cast<float>(a.z) },

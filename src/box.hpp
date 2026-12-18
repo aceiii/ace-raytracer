@@ -3,7 +3,7 @@
 #include "hittable_list.hpp"
 #include "material.hpp"
 #include "point3.hpp"
-#include "quad.h"
+#include "quad.hpp"
 
 #include <memory>
 
@@ -18,12 +18,12 @@ std::shared_ptr<HittableList> Box(const Point3& a, const Point3& b, std::shared_
   Vec3 dy{0, max.y - min.y, 0};
   Vec3 dz{0, 0, max.z - min.z};
 
-  sides->Add(std::make_shared<quad>(Point3{min.x, min.y, max.z},  dx,  dy, mat)); // front
-  sides->Add(std::make_shared<quad>(Point3{max.x, min.y, max.z}, -dz,  dy, mat)); // right
-  sides->Add(std::make_shared<quad>(Point3{max.x, min.y, min.z}, -dx,  dy, mat)); // back
-  sides->Add(std::make_shared<quad>(Point3{min.x, min.y, min.z},  dz,  dy, mat)); // left
-  sides->Add(std::make_shared<quad>(Point3{min.x, max.y, max.z},  dx, -dz, mat)); // top
-  sides->Add(std::make_shared<quad>(Point3{min.x, min.y, min.z},  dx,  dz, mat)); // bottom
+  sides->Add(std::make_shared<Quad>(Point3{min.x, min.y, max.z},  dx,  dy, mat)); // front
+  sides->Add(std::make_shared<Quad>(Point3{max.x, min.y, max.z}, -dz,  dy, mat)); // right
+  sides->Add(std::make_shared<Quad>(Point3{max.x, min.y, min.z}, -dx,  dy, mat)); // back
+  sides->Add(std::make_shared<Quad>(Point3{min.x, min.y, min.z},  dz,  dy, mat)); // left
+  sides->Add(std::make_shared<Quad>(Point3{min.x, max.y, max.z},  dx, -dz, mat)); // top
+  sides->Add(std::make_shared<Quad>(Point3{min.x, min.y, min.z},  dx,  dz, mat)); // bottom
 
   return sides;
 }

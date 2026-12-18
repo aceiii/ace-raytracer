@@ -63,7 +63,7 @@ public:
       temp_p *= 2.0;
     }
 
-    return fabs(accum);
+    return std::abs(accum);
   }
 
 private:

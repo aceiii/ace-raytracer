@@ -17,7 +17,7 @@
 #include "translate.hpp"
 #include "vec3.hpp"
 
-#include "quad.h"
+#include "quad.hpp"
 #include "sphere.h"
 
 #include <memory>
@@ -154,11 +154,11 @@ SceneInfo Quads() {
   auto upper_orange = std::make_shared<Lambertian>(Colour(1.0, 0.5, 0.0, 1.0));
   auto lower_teal = std::make_shared<Lambertian>(Colour(0.2, 0.8, 0.8, 1.0));
 
-  scene.world.Add(std::make_shared<quad>(Point3(-3, -2, 5), Vec3(0, 0, -4), Vec3(0, 4, 0), left_red));
-  scene.world.Add(std::make_shared<quad>(Point3(-2, -2, 0), Vec3(4, 0,  0), Vec3(0, 4, 0), back_green));
-  scene.world.Add(std::make_shared<quad>(Point3( 3, -2, 1), Vec3(0, 0,  4), Vec3(0, 4, 0), right_blue));
-  scene.world.Add(std::make_shared<quad>(Point3(-2,  3, 1), Vec3(4, 0,  0), Vec3(0, 0, 4), upper_orange));
-  scene.world.Add(std::make_shared<quad>(Point3(-2, -3, 5), Vec3(4, 0,  0), Vec3(0, 0,-4), lower_teal));
+  scene.world.Add(std::make_shared<Quad>(Point3(-3, -2, 5), Vec3(0, 0, -4), Vec3(0, 4, 0), left_red));
+  scene.world.Add(std::make_shared<Quad>(Point3(-2, -2, 0), Vec3(4, 0,  0), Vec3(0, 4, 0), back_green));
+  scene.world.Add(std::make_shared<Quad>(Point3( 3, -2, 1), Vec3(0, 0,  4), Vec3(0, 4, 0), right_blue));
+  scene.world.Add(std::make_shared<Quad>(Point3(-2,  3, 1), Vec3(4, 0,  0), Vec3(0, 0, 4), upper_orange));
+  scene.world.Add(std::make_shared<Quad>(Point3(-2, -3, 5), Vec3(4, 0,  0), Vec3(0, 0,-4), lower_teal));
 
   scene.vfov = 80;
   scene.lookfrom = Point3(0, 0, 9);
@@ -180,7 +180,7 @@ SceneInfo SimpleLight() {
 
   auto difflight = std::make_shared<DiffuseLight>(Colour(4, 4, 4, 1.0));
   scene.world.Add(std::make_shared<sphere>(Point3(0, 7, 0), 2, difflight));
-  scene.world.Add(std::make_shared<quad>(Point3(3, 1, -2), Vec3(2, 0, 0), Vec3(0, 2, 0), difflight));
+  scene.world.Add(std::make_shared<Quad>(Point3(3, 1, -2), Vec3(2, 0, 0), Vec3(0, 2, 0), difflight));
 
   scene.vfov = 20;
   scene.lookfrom = Point3(26, 3, 6);
@@ -200,12 +200,12 @@ SceneInfo CornellBox() {
   auto green = std::make_shared<Lambertian>(Colour(0.12, 0.45, 0.15, 1.0));
   auto light = std::make_shared<DiffuseLight>(Colour(15, 15, 15, 1.0));
 
-  scene.world.Add(std::make_shared<quad>(Point3(555, 0, 0), Vec3(0, 555, 0), Vec3(0, 0, 555), green));
-  scene.world.Add(std::make_shared<quad>(Point3(0, 0, 0), Vec3(0, 555, 0), Vec3(0, 0, 555), red));
-  scene.world.Add(std::make_shared<quad>(Point3(343, 554, 332), Vec3(-130, 0, 0), Vec3(0, 0, -105), light));
-  scene.world.Add(std::make_shared<quad>(Point3(0, 0, 0), Vec3(555, 0, 0), Vec3(0, 0, 555), white));
-  scene.world.Add(std::make_shared<quad>(Point3(555, 555, 555), Vec3(-555, 0, 0), Vec3(0, 0, -555), white));
-  scene.world.Add(std::make_shared<quad>(Point3(0, 0, 555), Vec3(555, 0, 0), Vec3(0, 555, 0), white));
+  scene.world.Add(std::make_shared<Quad>(Point3(555, 0, 0), Vec3(0, 555, 0), Vec3(0, 0, 555), green));
+  scene.world.Add(std::make_shared<Quad>(Point3(0, 0, 0), Vec3(0, 555, 0), Vec3(0, 0, 555), red));
+  scene.world.Add(std::make_shared<Quad>(Point3(343, 554, 332), Vec3(-130, 0, 0), Vec3(0, 0, -105), light));
+  scene.world.Add(std::make_shared<Quad>(Point3(0, 0, 0), Vec3(555, 0, 0), Vec3(0, 0, 555), white));
+  scene.world.Add(std::make_shared<Quad>(Point3(555, 555, 555), Vec3(-555, 0, 0), Vec3(0, 0, -555), white));
+  scene.world.Add(std::make_shared<Quad>(Point3(0, 0, 555), Vec3(555, 0, 0), Vec3(0, 555, 0), white));
 
   std::shared_ptr<Hittable> box1 = Box(Point3(0, 0, 0), Point3(165, 330, 165), white);
   box1 = std::make_shared<RotateY>(box1, Angle{15.0});
@@ -235,12 +235,12 @@ SceneInfo CornellSmoke() {
   auto green = std::make_shared<Lambertian>(Colour(0.12, 0.45, 0.15, 1.0));
   auto light = std::make_shared<DiffuseLight>(Colour(15, 15, 15, 1.0));
 
-  scene.world.Add(std::make_shared<quad>(Point3(555, 0, 0), Vec3(0, 555, 0), Vec3(0, 0, 555), green));
-  scene.world.Add(std::make_shared<quad>(Point3(0, 0, 0), Vec3(0, 555, 0), Vec3(0, 0, 555), red));
-  scene.world.Add(std::make_shared<quad>(Point3(113, 554, 127), Vec3(330, 0, 0), Vec3(0, 0, 305), light));
-  scene.world.Add(std::make_shared<quad>(Point3(0, 0, 0), Vec3(555, 0, 0), Vec3(0, 0, 555), white));
-  scene.world.Add(std::make_shared<quad>(Point3(555, 555, 555), Vec3(-555, 0, 0), Vec3(0, 0, -555), white));
-  scene.world.Add(std::make_shared<quad>(Point3(0, 0, 555), Vec3(555, 0, 0), Vec3(0, 555, 0), white));
+  scene.world.Add(std::make_shared<Quad>(Point3(555, 0, 0), Vec3(0, 555, 0), Vec3(0, 0, 555), green));
+  scene.world.Add(std::make_shared<Quad>(Point3(0, 0, 0), Vec3(0, 555, 0), Vec3(0, 0, 555), red));
+  scene.world.Add(std::make_shared<Quad>(Point3(113, 554, 127), Vec3(330, 0, 0), Vec3(0, 0, 305), light));
+  scene.world.Add(std::make_shared<Quad>(Point3(0, 0, 0), Vec3(555, 0, 0), Vec3(0, 0, 555), white));
+  scene.world.Add(std::make_shared<Quad>(Point3(555, 555, 555), Vec3(-555, 0, 0), Vec3(0, 0, -555), white));
+  scene.world.Add(std::make_shared<Quad>(Point3(0, 0, 555), Vec3(555, 0, 0), Vec3(0, 555, 0), white));
 
   std::shared_ptr<Hittable> box1 = Box(Point3(0, 0, 0), Point3(165, 330, 165), white);
   box1 = std::make_shared<RotateY>(box1, Angle{15.0});
@@ -286,7 +286,7 @@ SceneInfo FinalScene() {
   scene.world.Add(std::make_shared<BvhNode>(boxes1));
 
   auto light = std::make_shared<DiffuseLight>(Colour(7, 7, 7, 1.0));
-  scene.world.Add(std::make_shared<quad>(Point3(123, 554, 147), Vec3(300, 0, 0), Vec3(0, 0, 265), light));
+  scene.world.Add(std::make_shared<Quad>(Point3(123, 554, 147), Vec3(300, 0, 0), Vec3(0, 0, 265), light));
 
   auto center1 = Point3(400, 400, 200);
   auto center2 = center1 + Vec3(30, 0, 0);
