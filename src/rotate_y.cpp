@@ -1,7 +1,7 @@
 #include "rotate_y.hpp"
 
 
-rotate_y::rotate_y(std::shared_ptr<Hittable> p, Angle angle) : object(p), angle_(angle) {
+RotateY::RotateY(std::shared_ptr<Hittable> p, Angle angle) : object(p), angle_(angle) {
   auto radians = angle.ToRadians();
   sin_theta_ = sin(radians);
   cos_theta_ = cos(radians);
@@ -30,7 +30,7 @@ rotate_y::rotate_y(std::shared_ptr<Hittable> p, Angle angle) : object(p), angle_
   }
 }
 
-bool rotate_y::Hit(const Ray& r, Interval ray_t, HitRecord& rec) const {
+bool RotateY::Hit(const Ray& r, Interval ray_t, HitRecord& rec) const {
   // convert from world to object space
   auto origin = r.GetOrigin();
   auto direction = r.GetDirection();
@@ -62,6 +62,6 @@ bool rotate_y::Hit(const Ray& r, Interval ray_t, HitRecord& rec) const {
   return true;
 }
 
-Aabb rotate_y::BoundingBox() const {
+Aabb RotateY::BoundingBox() const {
   return bbox_;
 }

@@ -52,7 +52,7 @@ bool sphere::Hit(const Ray& r, Interval ray_t, HitRecord& rec) const {
   }
 
   rec.t = root;
-  rec.p = r.at(rec.t);
+  rec.p = r.At(rec.t);
   Vec3 outward_normal = (rec.p - center0) / radius;
   rec.SetFaceNormal(r, outward_normal);
   get_sphere_uv(Point3::FromVec3(outward_normal), rec.u, rec.v);

@@ -1,5 +1,6 @@
 #include "random.hpp"
 
+
 Random::Random(unsigned int seed)
   : generator_{seed}
 {

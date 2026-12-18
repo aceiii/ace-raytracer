@@ -9,7 +9,7 @@
 #include "translate.hpp"
 #include "vec3.hpp"
 
-#include "constant_medium.h"
+#include "constant_medium.hpp"
 #include "quad.h"
 #include "sphere.h"
 
@@ -102,22 +102,22 @@ void sphere::Draw(const DrawOptions& options) const {
   }
 }
 
-void constant_medium::Draw(const DrawOptions& options) const {
-  boundary->Draw(options);
+void ConstantMedium::Draw(const DrawOptions& options) const {
+  boundary_->Draw(options);
 }
 
-void translate::Draw(const DrawOptions& options) const {
+void Translate::Draw(const DrawOptions& options) const {
   raylib::rlPushMatrix();
   raylib::rlTranslatef(
-    static_cast<float>(offset.x()),
-    static_cast<float>(offset.y()),
-    static_cast<float>(offset.z())
+    static_cast<float>(offset_.x()),
+    static_cast<float>(offset_.y()),
+    static_cast<float>(offset_.z())
   );
-  object->Draw(options);
+  object_->Draw(options);
   raylib::rlPopMatrix();
 }
 
-void rotate_y::Draw(const DrawOptions& options) const {
+void RotateY::Draw(const DrawOptions& options) const {
   raylib::rlPushMatrix();
   raylib::rlRotatef(angle_.degrees, 0, 1, 0);
   object->Draw(options);

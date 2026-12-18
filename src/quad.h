@@ -44,7 +44,7 @@ public:
     }
 
     // determine if hit point lies within planar shape using plane coords
-    auto intersection = r.at(t);
+    auto intersection = r.At(t);
     Vec3 planar_hitpt_vector = intersection.ToVec3() - Q.ToVec3();
     auto alpha = Vec3::Dot(w, Vec3::Cross(planar_hitpt_vector, v));
     auto beta = Vec3::Dot(w, Vec3::Cross(u, planar_hitpt_vector));

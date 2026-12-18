@@ -48,7 +48,7 @@ struct Vec3 {
 
   inline bool IsNearZero() const {
     auto s = 1e-8;
-    return (fabs(e[0]) < s) && (fabs(e[1]) < s) && (fabs(e[2]) < s);
+    return (std::abs(e[0]) < s) && (std::abs(e[1]) < s) && (std::abs(e[2]) < s);
   }
 
   static double Dot(const Vec3& u, const Vec3& v);

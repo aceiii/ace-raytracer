@@ -6,6 +6,8 @@
 
 
 struct Interval {
+  static const Interval kEmpty, kUniverse;
+
   double min, max;
 
   inline Interval(): min(+constants::kInfinity), max(-constants::kInfinity) {} // Default interval is empty
@@ -42,7 +44,6 @@ struct Interval {
     return Interval(min - padding, max + padding);
   }
 
-  static const Interval kEmpty, kUniverse;
 };
 
 inline const Interval Interval::kEmpty = Interval(+constants::kInfinity, -constants::kInfinity);

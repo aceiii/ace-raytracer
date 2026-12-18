@@ -4,9 +4,9 @@
 #include "hittable.hpp"
 
 
-class rotate_y : public Hittable {
+class RotateY : public Hittable {
 public:
-  rotate_y(std::shared_ptr<Hittable> p, Angle angle);
+  RotateY(std::shared_ptr<Hittable> p, Angle angle);
 
   bool Hit(const Ray& r, Interval ray_t, HitRecord& rec) const override;
   Aabb BoundingBox() const override;

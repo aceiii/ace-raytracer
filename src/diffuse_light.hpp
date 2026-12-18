@@ -5,42 +5,42 @@
 #include "texture.h"
 
 
-class diffuse_light : public Material {
+class DiffuseLight : public Material {
 public:
-    diffuse_light(std::shared_ptr<texture> a) : emit(a) {
-      set_colour();
+    DiffuseLight(std::shared_ptr<texture> a) : emit_(a) {
+      SetColour();
     }
 
-    diffuse_light(Colour c) : emit(std::make_shared<solid_colour>(c)), col(c) {}
+    DiffuseLight(Colour c) : emit_(std::make_shared<solid_colour>(c)), col_(c) {}
 
     bool Scatter(const Ray& r_in, const HitRecord& rec, Colour& attenuation, Ray& scattered) const override {
       return false;
     }
 
     Colour Emitted(double u, double v, const Point3& p) const override {
-      return emit->value(u, v, p);
+      return emit_->value(u, v, p);
     }
 
     Colour GetColour() const override {
-      return col;
+      return col_;
     }
 
 private:
-    std::shared_ptr<texture> emit;
-    Colour col;
+  std::shared_ptr<texture> emit_;
+  Colour col_;
 
-    void set_colour() {
-      // sample colours from texture to generate a single averaged colour
-      int samples = 1000;
-      Point3 p(0, 0, 0);
-      for (int i = 0; i < samples; i += 1) {
-        col = col + emit->value(Random::Shared().NextDouble(0, 1), Random::Shared().NextDouble(0, 1), p);
-      }
-      col = Colour(
-        std::clamp(col.r / static_cast<double>(samples), 0.0, 1.0),
-        std::clamp(col.g / static_cast<double>(samples), 0.0, 1.0),
-        std::clamp(col.b / static_cast<double>(samples), 0.0, 1.0),
-        1.0
-      );
+  void SetColour() {
+    // sample colours from texture to generate a single averaged colour
+    int samples = 1000;
+    Point3 p(0, 0, 0);
+    for (int i = 0; i < samples; i += 1) {
+      col_ = col_ + emit_->value(Random::Shared().NextDouble(0, 1), Random::Shared().NextDouble(0, 1), p);
     }
+    col_ = Colour(
+      std::clamp(col_.r / static_cast<double>(samples), 0.0, 1.0),
+      std::clamp(col_.g / static_cast<double>(samples), 0.0, 1.0),
+      std::clamp(col_.b / static_cast<double>(samples), 0.0, 1.0),
+      1.0
+    );
+  }
 };

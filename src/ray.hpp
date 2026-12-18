@@ -19,7 +19,7 @@ public:
   inline Vec3 GetDirection() const { return direction_; }
   inline double GetTime() const { return time_; }
 
-  inline Point3 at(double t) const {
+  inline Point3 At(double t) const {
     return origin_ + t * direction_;
   }
 
