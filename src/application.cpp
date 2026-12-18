@@ -11,7 +11,7 @@
 
 #include "constant_medium.hpp"
 #include "quad.hpp"
-#include "sphere.h"
+#include "sphere.hpp"
 #include "texture.hpp"
 
 #include <spdlog/fmt/std.h>

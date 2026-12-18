@@ -11,7 +11,7 @@
 
 #include "constant_medium.hpp"
 #include "quad.hpp"
-#include "sphere.h"
+#include "sphere.hpp"
 
 
 using namespace raylib;
@@ -59,14 +59,14 @@ void Quad::Draw(const DrawOptions& options) const {
   DrawTriangleStrip3D(points, 4, col);
 }
 
-void sphere::Draw(const DrawOptions& options) const {
+void Sphere::Draw(const DrawOptions& options) const {
   raylib::Vector3 ctr {
-    static_cast<float>(center1.x),
-    static_cast<float>(center1.y),
-    static_cast<float>(center1.z)
+    static_cast<float>(center1_.x),
+    static_cast<float>(center1_.y),
+    static_cast<float>(center1_.z)
   };
 
-  Colour c = mat->GetColour();
+  Colour c = mat_->GetColour();
   raylib::Color col {
     static_cast<uint8_t>(c.r * 255.999),
     static_cast<uint8_t>(c.g * 255.999),
@@ -77,23 +77,23 @@ void sphere::Draw(const DrawOptions& options) const {
   int rings = 10;
   int slices = 10;
 
-  if (radius > 99) {
+  if (radius_ > 99) {
     rings = 20;
     slices = 20;
   }
 
-  if (radius > 499) {
+  if (radius_ > 499) {
     rings = 40;
     slices = 40;
   }
 
-  raylib::DrawSphereEx(ctr, radius, rings, slices, col);
+  raylib::DrawSphereEx(ctr, radius_, rings, slices, col);
 
   if (options.enable_debug) {
     Vector3 size {
-      static_cast<float>(bbox.x.Size()),
-      static_cast<float>(bbox.y.Size()),
-      static_cast<float>(bbox.z.Size()),
+      static_cast<float>(bbox_.x.Size()),
+      static_cast<float>(bbox_.y.Size()),
+      static_cast<float>(bbox_.z.Size()),
     };
 
     spdlog::trace("Drawing bbox at ({:0.2f},{:0.2f},{:0.2f}) with sides of size ({:0.2f},{:0.2f},{:0.2f})", ctr.x, ctr.y, ctr.z, size.x, size.y, size.z);
