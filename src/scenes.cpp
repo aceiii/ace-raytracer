@@ -28,7 +28,7 @@ using namespace std::string_literals;
 SceneInfo RandomSpheres() {
   HittableList world;
 
-  auto checker = std::make_shared<checker_texture>(0.32, Colour{0.2, 0.3, 0.1, 1.0}, Colour{0.9, 0.9, 0.9, 1.0});
+  auto checker = std::make_shared<CheckerTexture>(0.32, Colour{0.2, 0.3, 0.1, 1.0}, Colour{0.9, 0.9, 0.9, 1.0});
   auto ground_material = std::make_shared<Lambertian>(checker);
   world.Add(std::make_shared<Sphere>(Point3(0, -1000, 0), 1000, ground_material));
 
@@ -86,7 +86,7 @@ SceneInfo RandomSpheres() {
 SceneInfo TwoSpheres() {
   HittableList world;
 
-  auto checker = std::make_shared<checker_texture>(0.8, Colour{0.2, 0.3, 0.1, 1.0}, Colour{0.9, 0.9, 0.9, 1.0});
+  auto checker = std::make_shared<CheckerTexture>(0.8, Colour{0.2, 0.3, 0.1, 1.0}, Colour{0.9, 0.9, 0.9, 1.0});
   auto checker_material = std::make_shared<Lambertian>(checker);
 
   world.Add(std::make_shared<Sphere>(Point3(0, -10, 0), 10, checker_material));
@@ -108,7 +108,7 @@ SceneInfo TwoSpheres() {
 SceneInfo Earth() {
   HittableList world;
 
-  auto earth_texture = std::make_shared<image_texture>("earthmap.jpg");
+  auto earth_texture = std::make_shared<ImageTexture>("earthmap.jpg");
   auto earth_surface = std::make_shared<Lambertian>(earth_texture);
   auto globe = std::make_shared<Sphere>(Point3(0, 0, 0), 2, earth_surface);
 
@@ -303,7 +303,7 @@ SceneInfo FinalScene() {
   boundary = std::make_shared<Sphere>(Point3(0, 0, 0), 5000, std::make_shared<Dieletric>(1.5));
   scene.world.Add(std::make_shared<ConstantMedium>(boundary, 0.0001, Colour{1.0, 1.0, 1.0, 1.0}));
 
-  auto emat = std::make_shared<Lambertian>(std::make_shared<image_texture>("earthmap.jpg"));
+  auto emat = std::make_shared<Lambertian>(std::make_shared<ImageTexture>("earthmap.jpg"));
   scene.world.Add(std::make_shared<Sphere>(Point3(400, 200, 400), 100, emat));
 
   auto pertext = std::make_shared<NoiseTexture>(0.1);

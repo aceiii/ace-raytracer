@@ -1,12 +1,12 @@
 #pragma once
 
 #include "material.hpp"
-#include "solid_colour.hpp"
+#include "solid_colour_texture.hpp"
 
 
 class Isotropic : public Material {
 public:
-  Isotropic(Colour c) : albedo_(std::make_shared<solid_colour>(c)), col_(c) {}
+  Isotropic(Colour c) : albedo_(std::make_shared<SolidColourTexture>(c)), col_(c) {}
   Isotropic(std::shared_ptr<Texture> a) : albedo_(a) {
     // sample colours from texture to generate a single averaged colour
     int samples = 1000;

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "material.hpp"
-#include "solid_colour.hpp"
+#include "solid_colour_texture.hpp"
 
 
 class DiffuseLight : public Material {
@@ -10,7 +10,7 @@ public:
       SetColour();
     }
 
-    DiffuseLight(Colour c) : emit_(std::make_shared<solid_colour>(c)), col_(c) {}
+    DiffuseLight(Colour c) : emit_(std::make_shared<SolidColourTexture>(c)), col_(c) {}
 
     bool Scatter(const Ray& r_in, const HitRecord& rec, Colour& attenuation, Ray& scattered) const override {
       return false;

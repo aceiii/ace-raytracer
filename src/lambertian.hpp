@@ -7,7 +7,7 @@
 
 class Lambertian : public Material {
 public:
-  Lambertian(const Colour& a) : albedo_(std::make_shared<solid_colour>(a)), col_(a) {}
+  Lambertian(const Colour& a) : albedo_(std::make_shared<SolidColourTexture>(a)), col_(a) {}
   Lambertian(std::shared_ptr<Texture> a) : albedo_(a) {
     // sample colours from texture to generate a single averaged colour
     int samples = 1000;
