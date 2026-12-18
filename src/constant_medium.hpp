@@ -7,7 +7,7 @@
 #include "hittable.hpp"
 #include "random.hpp"
 
-#include "texture.h"
+#include "texture.hpp"
 
 #include <memory>
 #include <spdlog/spdlog.h>
@@ -15,7 +15,7 @@
 
 class ConstantMedium : public Hittable {
 public:
-  ConstantMedium(std::shared_ptr<Hittable> b, double d, std::shared_ptr<texture> a)
+  ConstantMedium(std::shared_ptr<Hittable> b, double d, std::shared_ptr<Texture> a)
     : boundary_(b), phase_function_(std::make_shared<Isotropic>(a)), neg_inv_density_(-1/d)
   {}
 

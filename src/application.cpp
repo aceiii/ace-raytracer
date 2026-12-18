@@ -12,7 +12,7 @@
 #include "constant_medium.hpp"
 #include "quad.h"
 #include "sphere.h"
-#include "texture.h"
+#include "texture.hpp"
 
 #include <spdlog/fmt/std.h>
 

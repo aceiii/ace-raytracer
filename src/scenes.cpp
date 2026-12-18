@@ -1,22 +1,24 @@
 #include "box.hpp"
 #include "bvh_node.hpp"
+#include "checker_texture.hpp"
 #include "colour.hpp"
+#include "constant_medium.hpp"
 #include "dielectric.hpp"
 #include "diffuse_light.hpp"
 #include "hittable_list.hpp"
+#include "image_texture.hpp"
 #include "lambertian.hpp"
 #include "material.hpp"
 #include "metal.hpp"
+#include "noise_texture.hpp"
 #include "point3.hpp"
 #include "rotate_y.hpp"
 #include "scenes.hpp"
 #include "translate.hpp"
 #include "vec3.hpp"
 
-#include "constant_medium.hpp"
 #include "quad.h"
 #include "sphere.h"
-#include "texture.h"
 
 #include <memory>
 

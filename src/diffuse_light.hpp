@@ -1,13 +1,12 @@
 #pragma once
 
 #include "material.hpp"
-
-#include "texture.h"
+#include "solid_colour.hpp"
 
 
 class DiffuseLight : public Material {
 public:
-    DiffuseLight(std::shared_ptr<texture> a) : emit_(a) {
+    DiffuseLight(std::shared_ptr<Texture> a) : emit_(a) {
       SetColour();
     }
 
@@ -26,7 +25,7 @@ public:
     }
 
 private:
-  std::shared_ptr<texture> emit_;
+  std::shared_ptr<Texture> emit_;
   Colour col_;
 
   void SetColour() {
