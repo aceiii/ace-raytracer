@@ -326,11 +326,10 @@ SceneInfo FinalScene() {
   return scene;
 }
 
+namespace {
+  using namespace scenes;
 
-std::vector<scene::AvailableScene> scene::GetAvailableScenes() {
-  using namespace scene;
-
-  static std::vector<AvailableScene> scenes = {
+  std::vector<scenes::AvailableScene> global_scenes = {
     AvailableScene{"Random spheres"s, RandomSpheres},
     AvailableScene{"Two spheres"s, TwoSpheres},
     AvailableScene{"Earth"s, Earth},
@@ -340,6 +339,16 @@ std::vector<scene::AvailableScene> scene::GetAvailableScenes() {
     AvailableScene{"Cornell box"s, CornellBox},
     AvailableScene{"Final scene"s, FinalScene}
   };
+}
 
-  return scenes;
+const std::vector<scenes::AvailableScene>& scenes::GetAvailableScenes() {
+  return global_scenes;
+}
+
+std::optional<scenes::AvailableScene> scenes::GetSceneByIndex(int idx) {
+  if (idx < 0 || idx >= global_scenes.size()) {
+    return std::nullopt;
+  }
+
+  return global_scenes[idx];
 }

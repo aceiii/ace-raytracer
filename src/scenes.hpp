@@ -1,17 +1,19 @@
 #pragma once
 
 #include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "scene_info.hpp"
 
 
-namespace scene {
+namespace scenes {
   struct AvailableScene {
     std::string name;
     std::function<SceneInfo()> build;
   };
 
-  std::vector<AvailableScene> GetAvailableScenes();
+  const std::vector<AvailableScene>& GetAvailableScenes();
+  std::optional<AvailableScene> GetSceneByIndex(int idx);
 };

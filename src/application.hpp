@@ -17,7 +17,8 @@ private:
   bool Initialize();
   void Update(float dt);
   void Render();
-
+  void RestartRenderThreads();
+  void LoadScene();
 
 private:
   args::Config config_;
