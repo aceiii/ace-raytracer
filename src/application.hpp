@@ -1,5 +1,6 @@
 #pragma once
 
+#include "applog.hpp"
 #include "args.hpp"
 #include "bitmap.hpp"
 #include "camera.hpp"
@@ -23,6 +24,7 @@ private:
   void Cleanup();
 
 private:
+  bool quit_{false};
   args::Config config_;
   tf::Taskflow taskflow_;
   std::unique_ptr<tf::Executor> executor_;
@@ -30,5 +32,7 @@ private:
   std::unique_ptr<Camera> camera_;
   std::unique_ptr<Bitmap> bmp_;
   std::unique_ptr<HittableList> world_;
+
+  AppLog app_log_ {};
 };
 

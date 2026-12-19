@@ -20,14 +20,15 @@
 #include <spdlog/spdlog.h>
 #include <spdlog/fmt/std.h>
 #include <imgui.h>
+#include <imgui_internal.h>
 
 
 namespace {
   raylib::Camera3D cam3d;
   raylib::Texture2D renderedTexture;
 
-  float samples;
-  float max_depth;
+  int samples;
+  int max_depth;
 
   bool show_panel = true;
   bool enable_move = false;
@@ -66,7 +67,7 @@ int Application::Run(args::Config config) {
     return 1;
   }
 
-  while (!raylib::WindowShouldClose()) {
+  while (!raylib::WindowShouldClose() && !quit_) {
     float dt = raylib::GetFrameTime();
     Update(dt);
     Render();
@@ -98,8 +99,8 @@ bool Application::Initialize() {
     camera_->lookfrom = Point3::FromVec3(utils::FromVector3(cam3d.position));
     camera_->vup = utils::FromVector3(cam3d.up);
     camera_->vfov = cam3d.fovy;
-    camera_->samples_per_pixel = static_cast<int>(samples);
-    camera_->max_depth = static_cast<int>(max_depth);
+    camera_->samples_per_pixel = samples;
+    camera_->max_depth = max_depth;
     camera_->Initialize();
 
     spdlog::info("render started on thread: {}", std::this_thread::get_id());
@@ -111,8 +112,11 @@ bool Application::Initialize() {
   size_t width = bmp_->width;
   size_t height = bmp_->height;
 
+  raylib::SetConfigFlags(raylib::FLAG_WINDOW_RESIZABLE);
+  raylib::SetWindowMinSize(480, 320);
   raylib::InitWindow(width, height, "Ace Raytracer!");
   raylib::SetTargetFPS(60);
+  raylib::SetExitKey(raylib::KEY_NULL);
 
   rlImGuiSetup(true);
 
@@ -158,96 +162,124 @@ void Application::Render() {
 
   raylib::DrawTexture(renderedTexture, 0, 0, raylib::WHITE);
 
-  auto status_text = "Idle";
-  auto button_text = "Render";
-  if (camera_->IsRendering() && !camera_->IsComplete()) {
-      status_text = "IsRendering...";
-      button_text = "Cancel IsRendering";
-  } else if (camera_->IsComplete()) {
-      status_text = "Done";
-  }
-
-  float margin = 10;
-  float status_bar_height = 20;
-  float panel_width = 280;
-  float panel_x = screen_width - panel_width - margin;
-  float panel_y = margin;
-  float panel_height = screen_height - margin -margin - status_bar_height;
-  float padding = 16;
-
-  if (show_panel) {
-    raylib::DrawRectangle(panel_x, panel_y, panel_width, panel_height , raylib::Fade(raylib::RAYWHITE, 0.8));
-    raylib::BeginScissorMode(panel_x, panel_y, panel_width, panel_height);
-
-    float item_x = panel_x + padding;
-    float item_y = panel_y + padding;
-    float max_item_width = panel_width - padding - padding;
-
-    if (camera_->IsRendering() && !camera_->IsComplete()) {
-      raylib::GuiLock();
-      raylib::GuiSetState(raylib::STATE_DISABLED);
-    }
-
-    item_y += 48;
-
-    raylib::GuiCheckBox(raylib::Rectangle{item_x, item_y, 16.0f, 16.0f }, "Enable Debug Drawing", &enable_debug);
-    item_y += 20 + 16;
-
-    raylib::DrawText(raylib::TextFormat("Samples: %.0f", samples), item_x, item_y, 10, raylib::BLACK);
-    item_y += 10 + 8;
-    raylib::GuiSlider({item_x + 16.0f, item_y, max_item_width - 32.0f, 20.0f}, "1", "10000", &samples, 1, 10000);
-    item_y += 20 + 16;
-    raylib::DrawText(raylib::TextFormat("Max Depth: %.0f", max_depth), item_x, item_y, 10, raylib::BLACK);
-    item_y += 10 + 8;
-    raylib::GuiSlider({item_x + 16.0f, item_y, max_item_width - 32.0f, 20.0f}, "1", "80", &max_depth, 1, 80);
-
-    raylib::GuiSetState(raylib::STATE_NORMAL);
-    raylib::GuiUnlock();
-
-    if (raylib::GuiButton({panel_x + padding, panel_height - 32.0f, panel_width - 32.0f, 32.0f}, button_text)) {
-      spdlog::trace("Render clicked!");
-
-      if (camera_->IsRendering() && !camera_->IsComplete()) {
-        camera_->Cancel();
-      } else {
-        RestartRenderThreads();
-      }
-    }
-
-    item_y = panel_y + padding;
-    if (raylib::GuiDropdownBox({item_x, item_y, max_item_width, 24.0f}, dropdown_scene_names.c_str(), &dropdown_selected_idx, dropdown_active)) {
-      dropdown_active = !dropdown_active;
-
-      if (active_scene_idx != dropdown_selected_idx) {
-        active_scene_idx = dropdown_selected_idx;
-        spdlog::info("Selected scene: {}", active_scene_idx);
-
-        LoadScene();
-      }
-    }
-
-    raylib::EndScissorMode();
-  }
-
-  if (raylib::GuiButton({panel_x + panel_width - 24.0f, panel_y + 4.0f, 20.0f, 20.0f}, show_panel ? "X" : "O")) {
-    spdlog::trace("Panel Close Clicked");
-    show_panel = !show_panel;
-    enable_move = !show_panel && !camera_->IsRendering();
-  }
-
-  raylib::GuiStatusBar({0.0f, screen_height - status_bar_height, screen_width, status_bar_height}, status_text);
-
-  raylib::DrawFPS(10, 10);
-
   RenderInterface();
 
   raylib::EndDrawing();
 }
 
 void Application::RenderInterface() {
+  static bool show_demo_window{false};
+  static bool show_console_logs{false};
+  static bool show_render_options{true};
+  static bool show_scene_graph{true};
+
   rlImGuiBegin();
 
-  ImGui::ShowDemoWindow();
+  ImGuiViewport* viewport = ImGui::GetMainViewport();
+  float height = ImGui::GetFrameHeight();
+
+  if (ImGui::BeginViewportSideBar("##MainStatusBar", viewport, ImGuiDir_Down, height, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_MenuBar)) {
+      if (ImGui::BeginMenuBar()) {
+
+          std::string_view status_text = "Idle";
+          std::string_view button_text = "Render";
+          if (camera_->IsRendering() && !camera_->IsComplete()) {
+              status_text = "IsRendering...";
+              button_text = "Cancel IsRendering";
+          } else if (camera_->IsComplete()) {
+              status_text = "Done";
+          }
+
+          ImGui::Text("%s", status_text.data());
+
+          std::string rightText = fmt::format("FPS: {}", raylib::GetFPS());
+          float textWidth = ImGui::CalcTextSize(rightText.c_str()).x;
+          ImGui::SetCursorPosX(ImGui::GetWindowWidth() - textWidth - ImGui::GetStyle().ItemSpacing.x);
+          ImGui::Text("%s", rightText.c_str());
+
+          ImGui::EndMenuBar();
+      }
+      ImGui::End();
+  }
+
+  ImGuiID dockspace_id = ImGui::DockSpaceOverViewport(0, viewport, ImGuiDockNodeFlags_PassthruCentralNode);
+
+  static bool init_dockspace{false};
+  if (!init_dockspace) {
+    init_dockspace = true;
+
+    ImGui::DockBuilderRemoveNode(dockspace_id);
+    ImGui::DockBuilderAddNode(dockspace_id, ImGuiDockNodeFlags_DockSpace);
+    ImGui::DockBuilderSetNodeSize(dockspace_id, ImGui::GetMainViewport()->Size);
+
+    ImGuiID main = dockspace_id;
+    ImGuiID right = ImGui::DockBuilderSplitNode(main, ImGuiDir_Right, 0.2f, nullptr, &main);
+    ImGuiID bottom = ImGui::DockBuilderSplitNode(main, ImGuiDir_Down, 0.32f, nullptr, &main);
+    ImGuiID left = ImGui::DockBuilderSplitNode(main, ImGuiDir_Left, 0.2f, nullptr, &main);
+
+    ImGui::DockBuilderDockWindow("Main", main);
+    ImGui::DockBuilderDockWindow("Console Logs", bottom);
+    ImGui::DockBuilderDockWindow("Scene Graph", left);
+    ImGui::DockBuilderDockWindow("Render Options", right);
+    ImGui::DockBuilderFinish(dockspace_id);
+  }
+
+  ImGuiKeyChord quit_chord = ImGuiMod_Ctrl | ImGuiKey_Q;
+
+  if (ImGui::Shortcut(quit_chord, ImGuiInputFlags_RouteGlobal)) {
+    quit_ = true;
+  }
+
+  if (ImGui::BeginMainMenuBar()) {
+    if (ImGui::BeginMenu("File")) {
+      if (ImGui::MenuItem("Quit", ImGui::GetKeyChordName(quit_chord))) {
+        quit_ = true;
+      }
+      ImGui::EndMenu();
+    }
+    if (ImGui::BeginMenu("Window")) {
+      ImGui::MenuItem("Demo", nullptr, &show_demo_window);
+      ImGui::Separator();
+      ImGui::MenuItem("Console Logs", nullptr, &show_console_logs);
+      ImGui::MenuItem("Render Options", nullptr, &show_render_options);
+      ImGui::MenuItem("Scene Graph", nullptr, &show_scene_graph);
+      ImGui::EndMenu();
+    }
+    if (ImGui::BeginMenu("Help")) {
+      ImGui::EndMenu();
+    }
+    ImGui::EndMainMenuBar();
+  }
+
+  if (show_demo_window) {
+    ImGui::ShowDemoWindow(&show_demo_window);
+  }
+
+  if (show_console_logs) {
+    if (ImGui::Begin("Logs", &show_console_logs, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoTitleBar)) {
+      app_log_.Draw();
+    }
+    ImGui::End();
+  }
+
+  if (show_render_options) {
+    if (ImGui::Begin("Render Options", &show_render_options)) {
+      ImGui::DragInt("Samples", &samples, 1.0f, 1, 1000, "%d", ImGuiSliderFlags_AlwaysClamp);
+      ImGui::DragInt("Max Depth", &max_depth, 1.0f, 1, 100, "%d", ImGuiSliderFlags_AlwaysClamp);
+      ImGui::NewLine();
+      if (ImGui::Button("Render", ImVec2(-FLT_MIN, 0.0f))) {
+        RestartRenderThreads();
+      }
+    }
+    ImGui::End();
+  }
+
+  if (show_scene_graph) {
+    if (ImGui::Begin("Scene Graph", &show_scene_graph)) {
+      ImGui::Text("Nothing to see yet...");
+    }
+    ImGui::End();
+  }
 
   rlImGuiEnd();
 }
@@ -277,6 +309,7 @@ void Application::LoadScene() {
 
   if (auto available_scene = scenes::GetSceneByIndex(active_scene_idx)) {
     spdlog::info("Loading scene '{}'", available_scene->name);
+
     SceneInfo scene = available_scene->build();
     world_ = std::make_unique<HittableList>(std::make_shared<BvhNode>(scene.world));
 
