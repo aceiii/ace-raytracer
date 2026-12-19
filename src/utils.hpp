@@ -1,7 +1,7 @@
 #pragma once
 
 #include "vec3.hpp"
-#include "raylib.hpp"
+#include "raylib_namespaced.hpp"
 
 namespace utils {
 

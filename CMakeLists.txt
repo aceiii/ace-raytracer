@@ -17,20 +17,21 @@ set(ENKITS_BUILD_C_INTERFACE OFF)
 
 add_executable(${EXE_NAME} ${SOURCE_FILES})
 
-# raylib
 include(cmake/raylib.cmake)
+include(cmake/rlimgui.cmake)
 
 add_subdirectory(external/spdlog)
 add_subdirectory(external/taskflow)
 add_subdirectory(external/argparse)
 add_subdirectory(external/magic_enum)
-
-# raygui
 add_subdirectory(external/raygui/projects/CMake)
 
 
 # stb
-target_include_directories(${EXE_NAME} PRIVATE external/stb)
+target_include_directories(${EXE_NAME} PRIVATE
+    external/stb
+    external/rlImGui
+)
 
 target_link_libraries(${EXE_NAME} spdlog)
 target_link_libraries(${EXE_NAME} Taskflow)
@@ -38,6 +39,7 @@ target_link_libraries(${EXE_NAME} raylib)
 target_link_libraries(${EXE_NAME} argparse)
 target_link_libraries(${EXE_NAME} raygui)
 target_link_libraries(${EXE_NAME} magic_enum)
+target_link_libraries(${EXE_NAME} rlimgui)
 
 if (APPLE)
     include(cmake/macos.cmake)

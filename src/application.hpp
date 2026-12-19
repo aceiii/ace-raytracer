@@ -17,8 +17,10 @@ private:
   bool Initialize();
   void Update(float dt);
   void Render();
+  void RenderInterface();
   void RestartRenderThreads();
   void LoadScene();
+  void Cleanup();
 
 private:
   args::Config config_;

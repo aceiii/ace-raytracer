@@ -8,7 +8,7 @@
 #include "hittable/sphere.hpp"
 #include "material/material.hpp"
 #include "ray.hpp"
-#include "raylib.hpp"
+#include "raylib_namespaced.hpp"
 #include "random.hpp"
 #include "vec3.hpp"
 

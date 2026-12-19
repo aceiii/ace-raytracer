@@ -8,4 +8,4 @@
 #include <math.h>
 #include <ctype.h>
 
-#include "raylib.hpp"
+#include "raylib_namespaced.hpp"

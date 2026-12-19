@@ -2,7 +2,8 @@
 #include "bitmap.hpp"
 #include "draw_options.hpp"
 #include "random.hpp"
-#include "raylib.hpp"
+#include "raylib_namespaced.hpp"
+#include "rlimgui_compat.hpp"
 #include "scenes.hpp"
 #include "utils.hpp"
 #include "material/material.hpp"
@@ -18,6 +19,7 @@
 #include <ranges>
 #include <spdlog/spdlog.h>
 #include <spdlog/fmt/std.h>
+#include <imgui.h>
 
 
 namespace {
@@ -60,6 +62,7 @@ int Application::Run(args::Config config) {
   config_ = std::move(config);
 
   if (!Initialize()) {
+    Cleanup();
     return 1;
   }
 
@@ -69,12 +72,7 @@ int Application::Run(args::Config config) {
     Render();
   }
 
-  camera_->Cancel();
-  if (future_.valid()) {
-    future_.wait();
-  }
-  raylib::CloseWindow();
-
+  Cleanup();
   return 0;
 }
 
@@ -115,6 +113,11 @@ bool Application::Initialize() {
 
   raylib::InitWindow(width, height, "Ace Raytracer!");
   raylib::SetTargetFPS(60);
+
+  rlImGuiSetup(true);
+
+  ImGuiIO& io = ImGui::GetIO();
+  io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 
   raylib::Image imgBlank = raylib::GenImageColor(width, height, raylib::BLANK);
   renderedTexture = raylib::LoadTextureFromImage(imgBlank);
@@ -236,7 +239,17 @@ void Application::Render() {
 
   raylib::DrawFPS(10, 10);
 
+  RenderInterface();
+
   raylib::EndDrawing();
+}
+
+void Application::RenderInterface() {
+  rlImGuiBegin();
+
+  ImGui::ShowDemoWindow();
+
+  rlImGuiEnd();
 }
 
 void Application::RestartRenderThreads() {
@@ -293,4 +306,14 @@ void Application::LoadScene() {
     samples = camera_->samples_per_pixel;
     max_depth = camera_->max_depth;
   }
+}
+
+void Application::Cleanup() {
+  camera_->Cancel();
+  if (future_.valid()) {
+    future_.wait();
+  }
+
+  rlImGuiShutdown();
+  raylib::CloseWindow();
 }
