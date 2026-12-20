@@ -48,10 +48,10 @@ void Camera::Initialize() {
 
   // Camera
   // auto focal_length = (lookfrom - lookat).length();
-  auto theta = vfov.ToRadians();
-  auto h = tan(theta / 2);
-  auto viewport_height = 2 * h * focus_dist;
-  auto viewport_width = viewport_height * (static_cast<double>(image_width) / image_height_);
+  double theta = vfov.ToRadians();
+  double h = tan(theta / 2);
+  double viewport_height = 2 * h * focus_dist;
+  double viewport_width = viewport_height * (static_cast<double>(image_width) / image_height_);
 
   // calculate basis vectors for Camera
   w_ = Vec3::UnitVector(lookfrom - lookat); // opposite GetDirection of lookat

@@ -3,6 +3,7 @@
 #include "../core/pixel.hpp"
 
 #include <span>
+#include <string>
 #include <vector>
 
 
@@ -16,7 +17,7 @@ public:
   ~Bitmap() = default;
 
   Pixel& At(size_t x, size_t y);
-  void Write(std::string filename) const;
+  void Write(const std::string& filename) const;
   void Fill(Pixel col);
   void Clear();
   std::span<Pixel> Pixels();

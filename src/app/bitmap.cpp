@@ -14,7 +14,7 @@ Pixel& Bitmap::At(size_t x, size_t y) {
   return data_[(y * width) + x];
 }
 
-void Bitmap::Write(std::string filename) const {
+void Bitmap::Write(const std::string& filename) const {
   using namespace fmt;
 
   spdlog::info("Writing bitmap to file: {}", styled(filename, fg(color(color::aqua))));
