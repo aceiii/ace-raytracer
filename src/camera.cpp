@@ -1,17 +1,25 @@
 #include "camera.hpp"
 #include "constants.hpp"
 #include "random.hpp"
+#include "semaphore_guard.hpp"
 #include "timer.hpp"
 #include "material/material.hpp"
 #include "hittable/hittable.hpp"
 
-#include <thread>
 #include <memory>
+#include <thread>
+#include <semaphore>
 #include <spdlog/spdlog.h>
 #include <spdlog/fmt/bundled/color.h>
 
 
+namespace {
+  std::counting_semaphore worker_semaphore_{8};
+}
+
+
 static void WritePixel(Pixel &out, const Colour& col, int samples_per_pixel) {
+  static std::mutex write_mutex_;
   static double power = 2.2;
 
   double scale = 1.0 / samples_per_pixel;
@@ -19,6 +27,8 @@ static void WritePixel(Pixel &out, const Colour& col, int samples_per_pixel) {
   Colour linear = (col * scale);//.LinearToGamma(power);
 
   static const Interval intensity(0.0, 0.99999);
+
+  std::lock_guard lock{write_mutex_};
 
   out.r = static_cast<int>(256 * intensity.Clamp(linear.r));
   out.g = static_cast<int>(256 * intensity.Clamp(linear.g));
@@ -70,7 +80,7 @@ void Camera::Initialize() {
   spdlog::info("  max depth: {}", styled(max_depth, fg(color::aqua)));
 }
 
-void Camera::Render(const Hittable& world, tf::Subflow& subflow, Bitmap& out_bmp) {
+void Camera::Render(const Hittable& world, Bitmap& out_bmp, std::stop_token parent_stop) {
   using namespace fmt;
 
   Timer time;
@@ -90,18 +100,26 @@ void Camera::Render(const Hittable& world, tf::Subflow& subflow, Bitmap& out_bmp
 
   Random::Shared().Shuffle(chunks);
 
+  std::vector<std::jthread> threads;
+
   for (auto& curr_chunk : chunks) {
-    for (int y = curr_chunk.y1; y < curr_chunk.y2 && !stopped_; y += 1) {
-      Timer row_time;
+    threads.emplace_back([this, &world, &out_bmp](std::stop_token stop, const Chunk& chunk) {
+      SemaphoreGuard guard{worker_semaphore_};
 
-      for (int x = curr_chunk.x1; x < curr_chunk.x2 && !stopped_; x += 1) {
-        auto task = subflow.emplace([&, x, y, this]() {
-          if (stopped_) {
-            return;
-          }
+      if (stopped_ || stop.stop_requested()) {
+        return;
+      }
 
+      Timer timer;
+
+      for (int y = chunk.y1; y < chunk.y2 && !stopped_; ++y) {
+        for (int x = chunk.x1; x < chunk.x2 && !stopped_; ++x) {
           Colour col(0, 0, 0);
           for (int sample = 0; sample < samples_per_pixel; sample += 1) {
+            if (stop.stop_requested()) {
+              return;
+            }
+
             Ray r = GetRay(x, y);
             col += RayColour(r, max_depth, world);
           }
@@ -110,12 +128,22 @@ void Camera::Render(const Hittable& world, tf::Subflow& subflow, Bitmap& out_bmp
 
           WritePixel(px, col, samples_per_pixel);
           spdlog::trace("output pixel at ({}, {}) -> ({}, {}, {})", x, y, px.r, px.g, px.b);
-        });
+        }
       }
-    }
+
+      spdlog::debug("Chunk x={},y={} completed in {:04f}s", chunk.x1, chunk.y1, timer.Duration());
+    }, curr_chunk);
   }
 
-  subflow.join();
+  std::stop_callback forward_stop(parent_stop, [&threads]() {
+    for (auto& t : threads) {
+      t.request_stop();
+    }
+  });
+
+  for (auto& t : threads) {
+    t.join();
+  }
 
   if (stopped_) {
     return;

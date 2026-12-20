@@ -14,6 +14,7 @@
 #include "hittable/sphere.hpp"
 #include "texture/texture.hpp"
 
+#include <chrono>
 #include <fmt/format.h>
 #include <fmt/ranges.h>
 #include <ranges>
@@ -92,20 +93,20 @@ bool Application::Initialize() {
   active_scene_idx = 0;
   LoadScene();
 
-  executor_ = std::make_unique<tf::Executor>(config_.num_threads);
+  // executor_ = std::make_unique<tf::Executor>(config_.num_threads);
 
-  taskflow_.emplace([this](tf::Subflow& subflow) {
-    camera_->lookat = Point3::FromVec3(utils::FromVector3(cam3d.target));
-    camera_->lookfrom = Point3::FromVec3(utils::FromVector3(cam3d.position));
-    camera_->vup = utils::FromVector3(cam3d.up);
-    camera_->vfov = cam3d.fovy;
-    camera_->samples_per_pixel = samples;
-    camera_->max_depth = max_depth;
-    camera_->Initialize();
+  // taskflow_.emplace([this](tf::Subflow& subflow) {
+  //   camera_->lookat = Point3::FromVec3(utils::FromVector3(cam3d.target));
+  //   camera_->lookfrom = Point3::FromVec3(utils::FromVector3(cam3d.position));
+  //   camera_->vup = utils::FromVector3(cam3d.up);
+  //   camera_->vfov = cam3d.fovy;
+  //   camera_->samples_per_pixel = samples;
+  //   camera_->max_depth = max_depth;
+  //   camera_->Initialize();
 
-    spdlog::info("render started on thread: {}", std::this_thread::get_id());
-    camera_->Render(*world_, subflow, *bmp_);
-  });
+  //   spdlog::info("render started on thread: {}", std::this_thread::get_id());
+  //   camera_->Render(*world_, subflow, *bmp_);
+  // });
 
   SetRaylibTraceLogLevel(config_.log_level);
 
@@ -267,8 +268,15 @@ void Application::RenderInterface() {
       ImGui::DragInt("Samples", &samples, 1.0f, 1, 1000, "%d", ImGuiSliderFlags_AlwaysClamp);
       ImGui::DragInt("Max Depth", &max_depth, 1.0f, 1, 100, "%d", ImGuiSliderFlags_AlwaysClamp);
       ImGui::NewLine();
-      if (ImGui::Button("Render", ImVec2(-FLT_MIN, 0.0f))) {
-        RestartRenderThreads();
+
+      if (camera_->IsRendering() && !camera_->IsComplete()) {
+        if (ImGui::Button("Cancel Render", ImVec2(-FLT_MIN, 0.0f))) {
+          StopRenderThreads();
+        }
+      } else {
+        if (ImGui::Button("Render", ImVec2(-FLT_MIN, 0.0f))) {
+          RestartRenderThreads();
+        }
       }
     }
     ImGui::End();
@@ -284,13 +292,60 @@ void Application::RenderInterface() {
   rlImGuiEnd();
 }
 
+void Application::StopRenderThreads() {
+  camera_->Cancel();
+
+  if (render_thread_.joinable()) {
+    spdlog::info("Requesting render thread stop");
+    render_thread_.request_stop();
+    render_thread_.join();
+  }
+}
+
 void Application::RestartRenderThreads() {
   bmp_->Clear();
   camera_->Cancel();
-  if (future_.valid()) {
-    future_.wait();
+
+  if (render_thread_.joinable()) {
+    spdlog::info("Requesting render thread stop");
+    render_thread_.request_stop();
+    render_thread_.join();
   }
-  future_ = executor_->run(taskflow_);
+
+  render_thread_ = std::jthread([this](std::stop_token stop) {
+    camera_->lookat = Point3::FromVec3(utils::FromVector3(cam3d.target));
+    camera_->lookfrom = Point3::FromVec3(utils::FromVector3(cam3d.position));
+    camera_->vup = utils::FromVector3(cam3d.up);
+    camera_->vfov = cam3d.fovy;
+    camera_->samples_per_pixel = samples;
+    camera_->max_depth = max_depth;
+    camera_->Initialize();
+
+    spdlog::debug("Render with samples={}, max_depth={}", camera_->samples_per_pixel, camera_->max_depth);
+
+    spdlog::info("Render started on thread: {}", std::this_thread::get_id());
+    camera_->Render(*world_, *bmp_, stop);
+
+    // using namespace std::chrono_literals;
+
+  //   for (int i = 0; i < 20; ++i) {
+  //     if (stop.stop_requested()) {
+  //       spdlog::info("Stopping thread: {}", std::this_thread::get_id());
+  //       return;
+  //     }
+
+
+  //     spdlog::info("Hello, from render thread: {}", std::this_thread::get_id());
+  //     std::this_thread::sleep_for(200ms);
+  //   }
+
+    spdlog::info("Thread finished: {}", std::this_thread::get_id());
+  });
+
+  // if (future_.valid()) {
+  //   future_.wait();
+  // }
+  // future_ = executor_->run(taskflow_);
 }
 
 void Application::LoadScene() {
@@ -302,10 +357,10 @@ void Application::LoadScene() {
     camera_->Cancel();
   }
 
-  if (future_.valid()) {
-    future_.wait();
-    future_ = {};
-  }
+  // if (future_.valid()) {
+  //   future_.wait();
+  //   future_ = {};
+  // }
 
   if (auto available_scene = scenes::GetSceneByIndex(active_scene_idx)) {
     spdlog::info("Loading scene '{}'", available_scene->name);
@@ -343,9 +398,9 @@ void Application::LoadScene() {
 
 void Application::Cleanup() {
   camera_->Cancel();
-  if (future_.valid()) {
-    future_.wait();
-  }
+  // if (future_.valid()) {
+  //   future_.wait();
+  // }
 
   rlImGuiShutdown();
   raylib::CloseWindow();

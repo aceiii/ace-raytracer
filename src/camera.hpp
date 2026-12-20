@@ -6,7 +6,8 @@
 #include "vec3.hpp"
 #include "hittable/hittable.hpp"
 
-#include <taskflow/taskflow.hpp>
+#include <atomic>
+#include <thread>
 
 
 struct Chunk {
@@ -38,7 +39,7 @@ public:
   double focus_dist = 10; // distance from Camera lookfrom to perfect focus
 
   void Initialize();
-  void Render(const Hittable& world, tf::Subflow& subflow, Bitmap& out_bmp);
+  void Render(const Hittable& world, Bitmap& out_bmp, std::stop_token stop);
   void Cancel();
   bool IsRendering() const;
   bool IsComplete() const;
@@ -59,7 +60,7 @@ private:
   Vec3    defocus_disk_u_;
   Vec3    defocus_disk_v_;
 
-  bool stopped_ = true;
-  bool done_ = false;
+  std::atomic<bool> stopped_ = true;
+  std::atomic<bool> done_ = false;
 
 };
