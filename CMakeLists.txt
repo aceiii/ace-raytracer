@@ -35,7 +35,6 @@ target_include_directories(${EXE_NAME} PRIVATE
 
 target_link_libraries(${EXE_NAME} spdlog)
 target_link_libraries(${EXE_NAME} Taskflow)
-target_link_libraries(${EXE_NAME} raylib)
 target_link_libraries(${EXE_NAME} argparse)
 target_link_libraries(${EXE_NAME} raygui)
 target_link_libraries(${EXE_NAME} magic_enum)
