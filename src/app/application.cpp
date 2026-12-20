@@ -155,18 +155,13 @@ void Application::Update(float dt) {
 }
 
 void Application::Render() {
-  float screen_width = raylib::GetScreenWidth();
-  float screen_height = raylib::GetScreenHeight();
-
   raylib::BeginDrawing();
   raylib::ClearBackground(raylib::BLACK);
 
   raylib::BeginMode3D(cam3d);
-
-  DrawOptions options = {
-      enable_debug,
-  };
-  world_->Draw(options);
+  world_->Draw(DrawOptions{
+    .enable_debug = enable_debug,
+  });
   raylib::EndMode3D();
 
   raylib::DrawTexture(renderedTexture, 0, 0, raylib::WHITE);
@@ -265,7 +260,7 @@ void Application::RenderInterface() {
   }
 
   if (show_console_logs) {
-    if (ImGui::Begin("Logs", &show_console_logs, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoTitleBar)) {
+    if (ImGui::Begin("Console Logs", &show_console_logs, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoTitleBar)) {
       app_log_.Draw();
     }
     ImGui::End();
