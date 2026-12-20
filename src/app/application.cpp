@@ -10,6 +10,7 @@
 #include "hittable/quad.hpp"
 #include "hittable/sphere.hpp"
 #include "texture/texture.hpp"
+#include "ui/applog_sink.hpp"
 #include "../core/random.hpp"
 #include "../extern/rlimgui_compat.hpp"
 #include "../extern/raylib_namespaced.hpp"
@@ -90,22 +91,13 @@ bool Application::Initialize() {
   auto level = spdlog::get_level();
   auto console_sink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>();
   auto formatter = std::make_shared<spdlog::pattern_formatter>();
-  auto callback_sink = std::make_shared<spdlog::sinks::callback_sink_mt>(
-      [=, this](const spdlog::details::log_msg& msg) {
-        spdlog::memory_buf_t formatted;
-        formatter->format(msg, formatted);
-        std::string output = fmt::to_string(formatted);
-        static std::regex ansi_regex{R"(\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~]))"};
-        std::string cleaned = std::regex_replace(output, ansi_regex, "");
-        app_log_.AddLog(cleaned);
-      });
+  auto applog_sink = std::make_shared<AppLogSink>(app_log_);
 
   std::vector<spdlog::sink_ptr> sinks;
   sinks.push_back(console_sink);
-  sinks.push_back(callback_sink);
+  sinks.push_back(applog_sink);
 
-  auto logger =
-      std::make_shared<spdlog::logger>("", sinks.begin(), sinks.end());
+  auto logger = std::make_shared<spdlog::logger>("", sinks.begin(), sinks.end());
   logger->set_level(level);
 
   spdlog::set_default_logger(logger);
