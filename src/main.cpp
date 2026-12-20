@@ -1,6 +1,4 @@
-#include "args.hpp"
-#include "application.hpp"
-#include "scenes.hpp"
+#include "app/application.hpp"
 
 #include <iostream>
 #include <spdlog/fmt/bundled/core.h>
