@@ -93,21 +93,6 @@ bool Application::Initialize() {
   active_scene_idx = 0;
   LoadScene();
 
-  // executor_ = std::make_unique<tf::Executor>(config_.num_threads);
-
-  // taskflow_.emplace([this](tf::Subflow& subflow) {
-  //   camera_->lookat = Point3::FromVec3(utils::FromVector3(cam3d.target));
-  //   camera_->lookfrom = Point3::FromVec3(utils::FromVector3(cam3d.position));
-  //   camera_->vup = utils::FromVector3(cam3d.up);
-  //   camera_->vfov = cam3d.fovy;
-  //   camera_->samples_per_pixel = samples;
-  //   camera_->max_depth = max_depth;
-  //   camera_->Initialize();
-
-  //   spdlog::info("render started on thread: {}", std::this_thread::get_id());
-  //   camera_->Render(*world_, subflow, *bmp_);
-  // });
-
   SetRaylibTraceLogLevel(config_.log_level);
 
   size_t width = bmp_->width;
@@ -326,26 +311,8 @@ void Application::RestartRenderThreads() {
     spdlog::info("Render started on thread: {}", std::this_thread::get_id());
     camera_->Render(*world_, *bmp_, stop);
 
-    // using namespace std::chrono_literals;
-
-  //   for (int i = 0; i < 20; ++i) {
-  //     if (stop.stop_requested()) {
-  //       spdlog::info("Stopping thread: {}", std::this_thread::get_id());
-  //       return;
-  //     }
-
-
-  //     spdlog::info("Hello, from render thread: {}", std::this_thread::get_id());
-  //     std::this_thread::sleep_for(200ms);
-  //   }
-
     spdlog::info("Thread finished: {}", std::this_thread::get_id());
   });
-
-  // if (future_.valid()) {
-  //   future_.wait();
-  // }
-  // future_ = executor_->run(taskflow_);
 }
 
 void Application::LoadScene() {
@@ -356,11 +323,6 @@ void Application::LoadScene() {
   if (camera_) {
     camera_->Cancel();
   }
-
-  // if (future_.valid()) {
-  //   future_.wait();
-  //   future_ = {};
-  // }
 
   if (auto available_scene = scenes::GetSceneByIndex(active_scene_idx)) {
     spdlog::info("Loading scene '{}'", available_scene->name);
@@ -397,11 +359,7 @@ void Application::LoadScene() {
 }
 
 void Application::Cleanup() {
-  camera_->Cancel();
-  // if (future_.valid()) {
-  //   future_.wait();
-  // }
-
+  StopRenderThreads();
   rlImGuiShutdown();
   raylib::CloseWindow();
 }
