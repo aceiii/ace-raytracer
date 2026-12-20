@@ -18,8 +18,14 @@
 #include <fmt/format.h>
 #include <fmt/ranges.h>
 #include <ranges>
+#include <regex>
+#include <spdlog/common.h>
 #include <spdlog/spdlog.h>
 #include <spdlog/fmt/std.h>
+#include <spdlog/logger.h>
+#include <spdlog/pattern_formatter.h>
+#include <spdlog/sinks/callback_sink.h>
+#include <spdlog/sinks/stdout_color_sinks.h>
 #include <imgui.h>
 #include <imgui_internal.h>
 
@@ -79,6 +85,31 @@ int Application::Run(args::Config config) {
 }
 
 bool Application::Initialize() {
+  spdlog::info("Initializing application");
+
+  auto level = spdlog::get_level();
+  auto console_sink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>();
+  auto formatter = std::make_shared<spdlog::pattern_formatter>();
+  auto callback_sink = std::make_shared<spdlog::sinks::callback_sink_mt>(
+      [=, this](const spdlog::details::log_msg& msg) {
+        spdlog::memory_buf_t formatted;
+        formatter->format(msg, formatted);
+        std::string output = fmt::to_string(formatted);
+        static std::regex ansi_regex{R"(\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~]))"};
+        std::string cleaned = std::regex_replace(output, ansi_regex, "");
+        app_log_.AddLog(cleaned);
+      });
+
+  std::vector<spdlog::sink_ptr> sinks;
+  sinks.push_back(console_sink);
+  sinks.push_back(callback_sink);
+
+  auto logger =
+      std::make_shared<spdlog::logger>("", sinks.begin(), sinks.end());
+  logger->set_level(level);
+
+  spdlog::set_default_logger(logger);
+
   const std::vector<scenes::AvailableScene>& available_scenes = scenes::GetAvailableScenes();
 
   std::vector<std::string> scene_names;
