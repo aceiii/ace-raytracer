@@ -1,4 +1,4 @@
-#include "rtw_image.hpp"
+#include "image.hpp"
 
 #include <algorithm>
 #include <cstdlib>
@@ -14,7 +14,7 @@ namespace {
 }
 
 
-RtwImage::RtwImage(const std::string& filename) {
+Image::Image(const std::string& filename) {
   auto imagedir = getenv("RTW_IMAGES");
 
   // Hunt for image file in some likely locations
@@ -31,30 +31,30 @@ RtwImage::RtwImage(const std::string& filename) {
   spdlog::error("Could not load image file '{}'", filename);
 }
 
-bool RtwImage::Load(const std::string& filename) {
+bool Image::Load(const std::string& filename) {
   int n = kBytesPerPixel;
   fs::path filepath = std::filesystem::absolute(filename);
-  unsigned char* buffer = stbi_load(filepath.c_str(), &image_width_, &image_height_, &n, kBytesPerPixel);
+  unsigned char* buffer = stbi_load(filepath.c_str(), &width_, &height_, &n, kBytesPerPixel);
   if (!buffer) {
     spdlog::warn("Failed to load file at: {}", filepath.string());
     spdlog::warn("Failure reason: {}", stbi_failure_reason());
     pixels_.clear();
-    image_width_ = 0;
-    image_height_ = 0;
+    width_ = 0;
+    height_ = 0;
     return false;
   }
 
   spdlog::debug("Loaded file at: {}", filename);
 
-  pixels_.resize(image_width_ * image_height_);
+  pixels_.resize(width_ * height_);
 
-  const int bytes_per_scanline_ = image_width_ * kBytesPerPixel;
+  const int bytes_per_scanline_ = width_ * kBytesPerPixel;
 
-  for (int y = 0; y < image_height_; ++y) {
-    for (int x = 0; x < image_height_; ++x) {
+  for (int y = 0; y < height_; ++y) {
+    for (int x = 0; x < height_; ++x) {
       unsigned char* data = buffer + (y * bytes_per_scanline_) + (x * kBytesPerPixel);
 
-      Pixel& px = pixels_[(y * image_width_) + x];
+      Pixel& px = pixels_[(y * width_) + x];
       px.r = data[0];
       px.g = data[1];
       px.b = data[2];
@@ -67,20 +67,20 @@ bool RtwImage::Load(const std::string& filename) {
   return true;
 }
 
-int RtwImage::Width() const {
-  return image_width_;
+int Image::Width() const {
+  return width_;
 }
 
-int RtwImage::Height() const {
-  return image_height_;
+int Image::Height() const {
+  return height_;
 }
 
-Pixel RtwImage::PixelAt(int x, int y) const {
+Pixel Image::PixelAt(int x, int y) const {
   static constexpr Pixel magenta{ 255, 0, 255, 255 };
 
-  if (!image_width_ || !image_height_) {
+  if (!width_ || !height_) {
     return magenta;
   }
 
-  return pixels_[(y * image_width_) + x];
+  return pixels_[(y * width_) + x];
 }

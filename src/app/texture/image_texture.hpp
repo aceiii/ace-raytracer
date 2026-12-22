@@ -1,6 +1,6 @@
 #pragma once
 
-#include "app/rtw_image.hpp"
+#include "app/image.hpp"
 #include "app/texture/texture.hpp"
 #include "core/pixel.hpp"
 
@@ -27,5 +27,5 @@ public:
   }
 
 private:
-  RtwImage image_;
+  Image image_;
 };

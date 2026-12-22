@@ -6,11 +6,11 @@
 #include <vector>
 
 
-class RtwImage {
+class Image {
 public:
-  RtwImage() = default;
-  RtwImage(const std::string& image_filename);
-  ~RtwImage() = default;
+  Image() = default;
+  Image(const std::string& image_filename);
+  ~Image() = default;
 
   bool Load(const std::string& filename);
   int Width() const;
@@ -19,7 +19,7 @@ public:
 
 private:
   std::vector<Pixel> pixels_{};
-  int image_width_{0};
-  int image_height_{0};
+  int width_{0};
+  int height_{0};
 
 };
