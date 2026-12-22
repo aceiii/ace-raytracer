@@ -1,10 +1,10 @@
 #pragma once
 
-#include "args.hpp"
-#include "bitmap.hpp"
-#include "camera.hpp"
-#include "hittable/hittable_list.hpp"
-#include "ui/applog.hpp"
+#include "app/args.hpp"
+#include "app/bitmap.hpp"
+#include "app/camera.hpp"
+#include "app/raytracing/hittable/hittable_list.hpp"
+#include "app/ui/applog.hpp"
 
 #include <memory>
 #include <thread>

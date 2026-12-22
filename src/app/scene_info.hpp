@@ -1,10 +1,10 @@
 #pragma once
 
+#include "app/raytracing/hittable/hittable_list.hpp"
 #include "core/aabb.hpp"
 #include "core/angle.hpp"
 #include "core/colour.hpp"
 #include "core/vec3.hpp"
-#include "hittable/hittable_list.hpp"
 
 
 struct SceneInfo {

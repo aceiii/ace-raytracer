@@ -1,7 +1,7 @@
 #pragma once
 
-#include "bitmap.hpp"
-#include "hittable/hittable.hpp"
+#include "app/bitmap.hpp"
+#include "app/raytracing/hittable/hittable.hpp"
 #include "core/angle.hpp"
 #include "core/colour.hpp"
 #include "core/vec3.hpp"

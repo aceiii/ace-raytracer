@@ -1,5 +1,5 @@
-#include "app/hittable/sphere.hpp"
-#include "app/material/material.hpp"
+#include "app/raytracing/hittable/sphere.hpp"
+#include "app/raytracing/material/material.hpp"
 #include "core/constants.hpp"
 
 #include <spdlog/spdlog.h>

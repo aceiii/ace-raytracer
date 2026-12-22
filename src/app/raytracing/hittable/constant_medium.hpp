@@ -1,8 +1,8 @@
 #pragma once
 
-#include "app/hittable/hittable.hpp"
-#include "app/material/material.hpp"
-#include "app/texture/texture.hpp"
+#include "app/raytracing/hittable/hittable.hpp"
+#include "app/raytracing/material/material.hpp"
+#include "app/raytracing/texture/texture.hpp"
 #include "core/colour.hpp"
 #include "core/random.hpp"
 

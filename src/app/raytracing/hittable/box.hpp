@@ -1,7 +1,7 @@
 #pragma once
 
-#include "app/hittable/hittable_list.hpp"
-#include "app/material/material.hpp"
+#include "app/raytracing/hittable/hittable_list.hpp"
+#include "app/raytracing/material/material.hpp"
 #include "core/point3.hpp"
 
 #include <memory>

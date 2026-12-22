@@ -1,7 +1,7 @@
 #pragma once
 
 #include "app/image.hpp"
-#include "app/texture/texture.hpp"
+#include "app/raytracing/texture/texture.hpp"
 #include "core/pixel.hpp"
 
 

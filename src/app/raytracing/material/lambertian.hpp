@@ -1,7 +1,7 @@
 #pragma once
 
-#include "app/material/material.hpp"
-#include "app/texture/texture.hpp"
+#include "app/raytracing/material/material.hpp"
+#include "app/raytracing/texture/texture.hpp"
 
 
 class Lambertian : public Material {

@@ -1,5 +1,5 @@
-#include "app/hittable/constant_medium.hpp"
-#include "app/material/isotropic.hpp"
+#include "app/raytracing/hittable/constant_medium.hpp"
+#include "app/raytracing/material/isotropic.hpp"
 #include "core/constants.hpp"
 
 #include <spdlog/spdlog.h>

@@ -1,7 +1,7 @@
 #pragma once
 
-#include "app/material/material.hpp"
-#include "app/texture/solid_colour_texture.hpp"
+#include "app/raytracing/material/material.hpp"
+#include "app/raytracing/texture/solid_colour_texture.hpp"
 
 
 class Isotropic : public Material {
