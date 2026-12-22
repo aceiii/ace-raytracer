@@ -4,7 +4,7 @@
 #include "app/bitmap.hpp"
 #include "app/camera.hpp"
 #include "app/raytracing/hittable/hittable_list.hpp"
-#include "app/ui/applog.hpp"
+#include "app/ui/interface.hpp"
 
 #include <memory>
 #include <thread>
@@ -18,7 +18,6 @@ private:
   bool Initialize();
   void Update(float dt);
   void Render();
-  void RenderInterface();
   void StopRenderThreads();
   void RestartRenderThreads();
   void LoadScene();
@@ -30,8 +29,7 @@ private:
   std::unique_ptr<Camera> camera_;
   std::unique_ptr<Bitmap> bmp_;
   std::unique_ptr<HittableList> world_;
-
-  AppLog app_log_ {};
+  std::unique_ptr<Interface> interface_;
 
   std::jthread render_thread_;
 };
