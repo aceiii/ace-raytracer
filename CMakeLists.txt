@@ -26,12 +26,13 @@ add_subdirectory(external/argparse)
 add_subdirectory(external/magic_enum)
 add_subdirectory(external/raygui/projects/CMake)
 
-
 # stb
 target_include_directories(${EXE_NAME} PRIVATE
     external/stb
     external/rlImGui
 )
+
+target_include_directories(${EXE_NAME} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 
 target_link_libraries(${EXE_NAME} spdlog)
 target_link_libraries(${EXE_NAME} Taskflow)

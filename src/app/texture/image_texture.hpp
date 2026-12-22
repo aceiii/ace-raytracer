@@ -1,8 +1,8 @@
 #pragma once
 
-#include "texture.hpp"
-#include "../rtw_image.hpp"
-#include "../../core/pixel.hpp"
+#include "app/rtw_image.hpp"
+#include "app/texture/texture.hpp"
+#include "core/pixel.hpp"
 
 
 class ImageTexture : public Texture {

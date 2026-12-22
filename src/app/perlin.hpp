@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../core/point3.hpp"
+#include "core/point3.hpp"
 
 
 class Perlin {

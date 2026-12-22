@@ -1,7 +1,7 @@
 #pragma once
 
-#include "texture.hpp"
-#include "../perlin.hpp"
+#include "app/perlin.hpp"
+#include "app/texture/texture.hpp"
 
 
 class NoiseTexture : public Texture {

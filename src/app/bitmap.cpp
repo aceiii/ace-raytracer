@@ -1,5 +1,5 @@
 #include "bitmap.hpp"
-#include "../core/timer.hpp"
+#include "core/timer.hpp"
 
 #include <spdlog/spdlog.h>
 #include <spdlog/fmt/bundled/color.h>

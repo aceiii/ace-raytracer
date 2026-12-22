@@ -1,9 +1,9 @@
 #pragma once
 
-#include "../core/aabb.hpp"
-#include "../core/angle.hpp"
-#include "../core/colour.hpp"
-#include "../core/vec3.hpp"
+#include "core/aabb.hpp"
+#include "core/angle.hpp"
+#include "core/colour.hpp"
+#include "core/vec3.hpp"
 #include "hittable/hittable_list.hpp"
 
 

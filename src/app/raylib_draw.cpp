@@ -7,9 +7,9 @@
 #include "hittable/rotate_y.hpp"
 #include "hittable/sphere.hpp"
 #include "material/material.hpp"
-#include "../extern/raylib_namespaced.hpp"
-#include "../core/ray.hpp"
-#include "../core/vec3.hpp"
+#include "extern/raylib_namespaced.hpp"
+#include "core/ray.hpp"
+#include "core/vec3.hpp"
 
 #include <spdlog/spdlog.h>
 

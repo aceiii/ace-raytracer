@@ -1,5 +1,5 @@
 #include "bvh_node.hpp"
-#include "../../core/random.hpp"
+#include "core/random.hpp"
 
 #include <spdlog/spdlog.h>
 

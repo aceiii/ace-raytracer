@@ -2,9 +2,9 @@
 
 #include "bitmap.hpp"
 #include "hittable/hittable.hpp"
-#include "../core/angle.hpp"
-#include "../core/colour.hpp"
-#include "../core/vec3.hpp"
+#include "core/angle.hpp"
+#include "core/colour.hpp"
+#include "core/vec3.hpp"
 
 #include <atomic>
 #include <thread>

@@ -1,6 +1,6 @@
 #include "hittable.hpp"
 #include "hittable_list.hpp"
-#include "../../core/interval.hpp"
+#include "core/interval.hpp"
 
 #include <memory>
 #include <vector>

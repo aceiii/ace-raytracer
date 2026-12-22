@@ -1,8 +1,8 @@
 #pragma once
 
-#include "../../core/point3.hpp"
-#include "../../core/ray.hpp"
-#include "../../core/vec3.hpp"
+#include "core/point3.hpp"
+#include "core/ray.hpp"
+#include "core/vec3.hpp"
 
 #include <memory>
 

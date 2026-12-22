@@ -1,5 +1,5 @@
 #include "perlin.hpp"
-#include "../core/random.hpp"
+#include "core/random.hpp"
 
 
 Perlin::Perlin() {

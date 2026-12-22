@@ -1,10 +1,10 @@
 #include "camera.hpp"
 #include "material/material.hpp"
 #include "hittable/hittable.hpp"
-#include "../core/constants.hpp"
-#include "../core/random.hpp"
-#include "../core/semaphore_guard.hpp"
-#include "../core/timer.hpp"
+#include "core/constants.hpp"
+#include "core/random.hpp"
+#include "core/semaphore_guard.hpp"
+#include "core/timer.hpp"
 
 #include <memory>
 #include <thread>

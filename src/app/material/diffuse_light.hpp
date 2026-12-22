@@ -1,7 +1,7 @@
 #pragma once
 
-#include "material.hpp"
-#include "../texture/solid_colour_texture.hpp"
+#include "app/material/material.hpp"
+#include "app/texture/solid_colour_texture.hpp"
 
 
 class DiffuseLight : public Material {

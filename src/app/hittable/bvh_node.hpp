@@ -2,7 +2,7 @@
 
 #include "hittable.hpp"
 #include "hittable_list.hpp"
-#include "../../core/ray.hpp"
+#include "core/ray.hpp"
 
 
 class BvhNode : public Hittable {

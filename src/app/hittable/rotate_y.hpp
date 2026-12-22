@@ -1,7 +1,7 @@
 #pragma once
 
 #include "hittable.hpp"
-#include "../../core/angle.hpp"
+#include "core/angle.hpp"
 
 
 class RotateY : public Hittable {

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../core/pixel.hpp"
+#include "core/pixel.hpp"
 
 #include <span>
 #include <string>

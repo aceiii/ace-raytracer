@@ -11,9 +11,9 @@
 #include "hittable/sphere.hpp"
 #include "texture/texture.hpp"
 #include "ui/applog_sink.hpp"
-#include "../core/random.hpp"
-#include "../extern/rlimgui_compat.hpp"
-#include "../extern/raylib_namespaced.hpp"
+#include "core/random.hpp"
+#include "extern/rlimgui_compat.hpp"
+#include "extern/raylib_namespaced.hpp"
 
 #include <chrono>
 #include <fmt/format.h>

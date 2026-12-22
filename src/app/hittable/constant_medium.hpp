@@ -1,10 +1,10 @@
 #pragma once
 
-#include "hittable.hpp"
-#include "../material/material.hpp"
-#include "../texture/texture.hpp"
-#include "../../core/colour.hpp"
-#include "../../core/random.hpp"
+#include "app/hittable/hittable.hpp"
+#include "app/material/material.hpp"
+#include "app/texture/texture.hpp"
+#include "core/colour.hpp"
+#include "core/random.hpp"
 
 #include <memory>
 

@@ -1,9 +1,9 @@
 #pragma once
 
 #include "hit_record.hpp"
-#include "../../core/aabb.hpp"
-#include "../../core/interval.hpp"
-#include "../../core/ray.hpp"
+#include "core/aabb.hpp"
+#include "core/interval.hpp"
+#include "core/ray.hpp"
 
 
 struct DrawOptions;

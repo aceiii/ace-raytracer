@@ -1,10 +1,10 @@
 #pragma once
 
-#include "hittable.hpp"
-#include "../material/material.hpp"
-#include "../../core/aabb.hpp"
-#include "../../core/point3.hpp"
-#include "../../core/vec3.hpp"
+#include "app/hittable/hittable.hpp"
+#include "app/material/material.hpp"
+#include "core/aabb.hpp"
+#include "core/point3.hpp"
+#include "core/vec3.hpp"
 
 
 class Sphere : public Hittable {

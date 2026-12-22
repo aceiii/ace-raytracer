@@ -1,8 +1,8 @@
 #pragma once
 
-#include "hittable_list.hpp"
-#include "../material/material.hpp"
-#include "../../core/point3.hpp"
+#include "app/hittable/hittable_list.hpp"
+#include "app/material/material.hpp"
+#include "core/point3.hpp"
 
 #include <memory>
 

@@ -1,6 +1,6 @@
-#include "constant_medium.hpp"
-#include "../material/isotropic.hpp"
-#include "../../core/constants.hpp"
+#include "app/hittable/constant_medium.hpp"
+#include "app/material/isotropic.hpp"
+#include "core/constants.hpp"
 
 #include <spdlog/spdlog.h>
 
