@@ -46,10 +46,10 @@ void Interface::Render() {
 
       ImGui::Text("%s", status_text.data());
 
-      std::string rightText = fmt::format("FPS: {}", raylib::GetFPS());
-      float textWidth = ImGui::CalcTextSize(rightText.c_str()).x;
-      ImGui::SetCursorPosX(ImGui::GetWindowWidth() - textWidth - ImGui::GetStyle().ItemSpacing.x);
-      ImGui::Text("%s", rightText.c_str());
+      std::string right_text = fmt::format("FPS: {}", raylib::GetFPS());
+      float text_width = ImGui::CalcTextSize(right_text.c_str()).x;
+      ImGui::SetCursorPosX(ImGui::GetWindowWidth() - text_width - ImGui::GetStyle().ItemSpacing.x);
+      ImGui::Text("%s", right_text.c_str());
 
       ImGui::EndMenuBar();
     }
