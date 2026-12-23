@@ -13,7 +13,7 @@
 #include "app/ui/applog_sink.hpp"
 #include "core/random.hpp"
 #include "core/scope_guard.hpp"
-#include "extern/raylib_namespaced.hpp"
+#include "gfx/raylib_window.hpp"
 
 #include <chrono>
 #include <fmt/format.h>
@@ -30,7 +30,9 @@
 
 namespace {
   raylib::Camera3D cam3d;
-  raylib::Texture2D renderedTexture;
+
+  gfx::ResourceHandle rendered_texture;
+  gfx::ResourceHandle scene_texture;
 
   int samples;
   int max_depth;
@@ -44,24 +46,6 @@ namespace {
   int dropdown_selected_idx = 0;
   bool dropdown_active = 0;
 
-}
-
-static void SetRaylibTraceLogLevel(const std::string& level) {
-  if (level == "trace") {
-    raylib::SetTraceLogLevel(raylib::LOG_TRACE);
-  } else if (level == "debug") {
-    raylib::SetTraceLogLevel(raylib::LOG_DEBUG);
-  } else if (level == "info") {
-    raylib::SetTraceLogLevel(raylib::LOG_INFO);
-  } else if (level == "warn") {
-    raylib::SetTraceLogLevel(raylib::LOG_WARNING);
-  } else if (level == "err") {
-    raylib::SetTraceLogLevel(raylib::LOG_ERROR);
-  } else if (level == "off") {
-    raylib::SetTraceLogLevel(raylib::LOG_NONE);
-  } else {
-    fmt::print("Invalid log: {}", level);
-  }
 }
 
 int Application::Run(args::Config config) {
@@ -87,18 +71,24 @@ int Application::Run(args::Config config) {
 bool Application::Initialize() {
   spdlog::info("Initializing application");
 
-  // auto level = spdlog::get_level();
-  // auto console_sink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>();
-  // auto applog_sink = std::make_shared<AppLogSink>(app_log_);
+  interface_ = std::make_unique<Interface>();
+  interface_->on_quit = [this](){
+    quit_ = true;
+  };
 
-  // std::vector<spdlog::sink_ptr> sinks;
-  // sinks.push_back(console_sink);
-  // sinks.push_back(applog_sink);
+  if (!interface_->Initialize()) {
+    return false;
+  }
 
-  // auto logger = std::make_shared<spdlog::logger>("", sinks.begin(), sinks.end());
-  // logger->set_level(level);
+  const int width = 800;
+  const int height = 600;
 
-  // spdlog::set_default_logger(logger);
+  window_ = std::make_unique<gfx::RaylibWindow>();
+  window_->SetLogLevel(config_.log_level);
+  window_->Initialize(width, height, "Ace Raytracer!");
+
+  rendered_texture = window_->CreateTexture(width, height);
+  scene_texture = window_->CreateRenderTexture(width, height);
 
   const std::vector<scenes::AvailableScene>& available_scenes = scenes::GetAvailableScenes();
 
@@ -114,22 +104,7 @@ bool Application::Initialize() {
   active_scene_idx = 0;
   LoadScene();
 
-  SetRaylibTraceLogLevel(config_.log_level);
-
-  size_t width = bmp_->width;
-  size_t height = bmp_->height;
-
-  raylib::SetConfigFlags(raylib::FLAG_WINDOW_RESIZABLE);
-  raylib::SetWindowMinSize(480, 320);
-  raylib::InitWindow(width, height, "Ace Raytracer!");
-  raylib::SetTargetFPS(60);
-  raylib::SetExitKey(raylib::KEY_NULL);
-
-  raylib::Image imgBlank = raylib::GenImageColor(width, height, raylib::BLANK);
-  renderedTexture = raylib::LoadTextureFromImage(imgBlank);
-
-  interface_ = std::make_unique<Interface>();
-  return interface_->Initialize();
+  return true;
 }
 
 void Application::Update(float dt) {
@@ -142,27 +117,28 @@ void Application::Update(float dt) {
   }
 
   if (!camera_->IsRendering() && enable_move) {
-    raylib::UpdateCamera(&cam3d, raylib::CAMERA_THIRD_PERSON);
+    // raylib::UpdateCamera(&cam3d, raylib::CAMERA_THIRD_PERSON);
   }
 
-  raylib::UpdateTexture(renderedTexture, bmp_->Pixels().data());
+  window_->UpdateTexture(rendered_texture, bmp_->Pixels());
 }
 
 void Application::Render() {
-  raylib::BeginDrawing();
-  raylib::ClearBackground(raylib::BLACK);
-
-  raylib::BeginMode3D(cam3d);
-  world_->Draw(DrawOptions{
-    .enable_debug = enable_debug,
+  window_->RenderToTexture(scene_texture, [this](gfx::IRenderer* renderer) {
+    renderer->ClearBackground(Colour{1.0f, 0.0f, 0.0f, 1.0f});
+    raylib::BeginMode3D(cam3d);
+    world_->Draw(DrawOptions{
+      .enable_debug = enable_debug,
+    });
+    raylib::EndMode3D();
   });
-  raylib::EndMode3D();
 
-  raylib::DrawTexture(renderedTexture, 0, 0, raylib::WHITE);
-
-  interface_->Render();
-
-  raylib::EndDrawing();
+  window_->Render([this](gfx::IRenderer* renderer) {
+    renderer->ClearBackground({ 0, 0, 0, 0 });
+    renderer->DrawTexture(scene_texture);
+    renderer->DrawTexture(rendered_texture);
+    interface_->Render();
+  });
 }
 
 void Application::StopRenderThreads() {
@@ -248,7 +224,7 @@ void Application::LoadScene() {
 
 void Application::Cleanup() {
   spdlog::info("Application cleanup...");
-  interface_->Cleanup();
   StopRenderThreads();
-  raylib::CloseWindow();
+  interface_->Cleanup();
+  window_->Cleanup();
 }

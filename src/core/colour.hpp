@@ -37,6 +37,14 @@ struct Colour {
     return Vec3{r, g, b};
   }
 
+  inline Pixel ToPixel() const {
+    return Pixel{
+      static_cast<uint8_t>(r * 255),
+      static_cast<uint8_t>(g * 255),
+      static_cast<uint8_t>(b * 255),
+      static_cast<uint8_t>(a * 255)
+    };
+  }
 
   inline Colour LinearToGamma(double power) const {
     return Colour{

@@ -5,6 +5,7 @@
 #include "app/camera.hpp"
 #include "app/raytracing/hittable/hittable_list.hpp"
 #include "app/ui/interface.hpp"
+#include "gfx/raylib_window.hpp"
 
 #include <memory>
 #include <thread>
@@ -30,6 +31,7 @@ private:
   std::unique_ptr<Bitmap> bmp_;
   std::unique_ptr<HittableList> world_;
   std::unique_ptr<Interface> interface_;
+  std::unique_ptr<gfx::RaylibWindow> window_;
 
   std::jthread render_thread_;
 };
