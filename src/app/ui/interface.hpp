@@ -15,6 +15,7 @@ public:
 
 private:
   void Quit();
+  void ResetLayout();
 
 private:
   AppLog app_log_ {};

@@ -2,10 +2,18 @@
 #include "app/ui/interface.hpp"
 #include "extern/rlimgui_compat.hpp"
 
+#include <filesystem>
 #include <imgui.h>
 #include <imgui_internal.h>
 #include <spdlog/spdlog.h>
 
+namespace fs = std::filesystem;
+
+namespace {
+  constexpr std::string kImGuiIniFilename{"imgui.ini"};
+
+  bool init_dockspace{true};
+}
 
 bool Interface::Initialize() {
   auto logger = spdlog::default_logger();
@@ -18,6 +26,14 @@ bool Interface::Initialize() {
 
   ImGuiIO& io = ImGui::GetIO();
   io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+
+
+  const fs::path ini_file{kImGuiIniFilename};
+  if (fs::exists(ini_file)) {
+    spdlog::info("Loading ImGui Init Settings file");
+    ImGui::LoadIniSettingsFromDisk(ini_file.c_str());
+    init_dockspace = false;
+  }
 
   return true;
 }
@@ -56,26 +72,10 @@ void Interface::Render() {
     ImGui::End();
   }
 
-  ImGuiID dockspace_id = ImGui::DockSpaceOverViewport(0, viewport, ImGuiDockNodeFlags_PassthruCentralNode);
-
-  static bool init_dockspace{false};
-  if (!init_dockspace) {
-    init_dockspace = true;
-
-    ImGui::DockBuilderRemoveNode(dockspace_id);
-    ImGui::DockBuilderAddNode(dockspace_id, ImGuiDockNodeFlags_DockSpace);
-    ImGui::DockBuilderSetNodeSize(dockspace_id, ImGui::GetMainViewport()->Size);
-
-    ImGuiID main = dockspace_id;
-    ImGuiID right = ImGui::DockBuilderSplitNode(main, ImGuiDir_Right, 0.2f, nullptr, &main);
-    ImGuiID bottom = ImGui::DockBuilderSplitNode(main, ImGuiDir_Down, 0.32f, nullptr, &main);
-    ImGuiID left = ImGui::DockBuilderSplitNode(main, ImGuiDir_Left, 0.2f, nullptr, &main);
-
-    ImGui::DockBuilderDockWindow("Main", main);
-    ImGui::DockBuilderDockWindow("Console Logs", bottom);
-    ImGui::DockBuilderDockWindow("Scene Graph", left);
-    ImGui::DockBuilderDockWindow("Render Options", right);
-    ImGui::DockBuilderFinish(dockspace_id);
+  if (init_dockspace) {
+    ResetLayout();
+  } else {
+    ImGui::DockSpaceOverViewport(0, viewport, ImGuiDockNodeFlags_PassthruCentralNode);
   }
 
   ImGuiKeyChord quit_chord = ImGuiMod_Ctrl | ImGuiKey_Q;
@@ -97,6 +97,10 @@ void Interface::Render() {
       ImGui::MenuItem("Console Logs", nullptr, &show_console_logs);
       ImGui::MenuItem("Render Options", nullptr, &show_render_options);
       ImGui::MenuItem("Scene Graph", nullptr, &show_scene_graph);
+      ImGui::Separator();
+      if (ImGui::MenuItem("Reset Layout")) {
+        init_dockspace = true;
+      }
       ImGui::EndMenu();
     }
     if (ImGui::BeginMenu("Help")) {
@@ -173,4 +177,26 @@ void Interface::Quit() {
   if (on_quit) {
     on_quit();
   }
+}
+
+void Interface::ResetLayout() {
+  init_dockspace = false;
+
+  ImGuiViewport* viewport = ImGui::GetMainViewport();
+  ImGuiID dockspace_id = ImGui::DockSpaceOverViewport(0, viewport, ImGuiDockNodeFlags_PassthruCentralNode);
+
+  ImGui::DockBuilderRemoveNode(dockspace_id);
+  ImGui::DockBuilderAddNode(dockspace_id, ImGuiDockNodeFlags_DockSpace);
+  ImGui::DockBuilderSetNodeSize(dockspace_id, ImGui::GetMainViewport()->Size);
+
+  ImGuiID main = dockspace_id;
+  ImGuiID right = ImGui::DockBuilderSplitNode(main, ImGuiDir_Right, 0.2f, nullptr, &main);
+  ImGuiID bottom = ImGui::DockBuilderSplitNode(main, ImGuiDir_Down, 0.32f, nullptr, &main);
+  ImGuiID left = ImGui::DockBuilderSplitNode(main, ImGuiDir_Left, 0.2f, nullptr, &main);
+
+  ImGui::DockBuilderDockWindow("Main", main);
+  ImGui::DockBuilderDockWindow("Console Logs", bottom);
+  ImGui::DockBuilderDockWindow("Scene Graph", left);
+  ImGui::DockBuilderDockWindow("Render Options", right);
+  ImGui::DockBuilderFinish(dockspace_id);
 }
