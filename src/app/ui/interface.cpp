@@ -1,5 +1,6 @@
 #include "app/ui/applog_sink.hpp"
 #include "app/ui/interface.hpp"
+#include "app/ui/themes.hpp"
 #include "extern/rlimgui_compat.hpp"
 
 #include <filesystem>
@@ -9,10 +10,23 @@
 
 namespace fs = std::filesystem;
 
+using namespace std::string_literals;
+
 namespace {
   constexpr std::string kImGuiIniFilename{"imgui.ini"};
+  constexpr std::array kThemeItems{
+    std::make_tuple("Default"s, themes::SetupImGuiDefaultStyle),
+    std::make_tuple("Dark"s, themes::SetupImGuiDarkStyle),
+    std::make_tuple("Sapphire"s, themes::SetupImGuiSapphireStyle),
+    std::make_tuple("Dark Pastel"s, themes::SetupImGuiDarkPastelStyle)
+  };
 
   bool init_dockspace{true};
+  size_t theme_index{0};
+}
+
+static void LoadTheme() {
+  std::get<1>(kThemeItems[theme_index])();
 }
 
 bool Interface::Initialize() {
@@ -24,9 +38,10 @@ bool Interface::Initialize() {
 
   rlImGuiSetup(true);
 
+  LoadTheme();
+
   ImGuiIO& io = ImGui::GetIO();
   io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
-
 
   const fs::path ini_file{kImGuiIniFilename};
   if (fs::exists(ini_file)) {
@@ -88,6 +103,20 @@ void Interface::Render() {
     if (ImGui::BeginMenu("File")) {
       if (ImGui::MenuItem("Quit", ImGui::GetKeyChordName(quit_chord))) {
         Quit();
+      }
+      ImGui::EndMenu();
+    }
+    if (ImGui::BeginMenu("View")) {
+      if (ImGui::BeginMenu("Theme")) {
+        for (int i = 0; i < kThemeItems.size(); ++i) {
+          const auto& item = kThemeItems[i];
+          const auto& name = std::get<0>(item);
+          if (ImGui::MenuItem(name.c_str(), nullptr, theme_index == i)) {
+            theme_index = i;
+            LoadTheme();
+          }
+        }
+        ImGui::EndMenu();
       }
       ImGui::EndMenu();
     }
