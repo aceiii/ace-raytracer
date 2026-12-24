@@ -4,6 +4,7 @@
 #include "app/raytracing/hittable/hittable.hpp"
 #include "core/angle.hpp"
 #include "core/colour.hpp"
+#include "core/dimensions.hpp"
 #include "core/vec3.hpp"
 
 #include <atomic>
@@ -15,11 +16,6 @@ struct Chunk {
   int y1;
   int x2;
   int y2;
-};
-
-struct Dimensions {
-  int width;
-  int height;
 };
 
 class Camera {

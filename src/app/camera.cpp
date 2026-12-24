@@ -168,7 +168,7 @@ bool Camera::IsComplete() const {
 }
 
 Dimensions Camera::GetImageDimensions() const {
-  return { image_width, image_height_ };
+  return { static_cast<double>(image_width), static_cast<double>(image_height_) };
 }
 
 Colour Camera::RayColour(const Ray& r, int depth, const Hittable& world) const {

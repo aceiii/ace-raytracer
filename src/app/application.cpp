@@ -33,6 +33,7 @@ namespace {
 
   gfx::ResourceHandle rendered_texture;
   gfx::ResourceHandle scene_texture;
+  gfx::ResourceHandle block_texture;
 
   int samples;
   int max_depth;
@@ -89,6 +90,7 @@ bool Application::Initialize() {
 
   rendered_texture = window_->CreateTexture(width, height);
   scene_texture = window_->CreateRenderTexture(width, height);
+  block_texture = window_->LoadTexture("images/block.png");
 
   const std::vector<scenes::AvailableScene>& available_scenes = scenes::GetAvailableScenes();
 
@@ -134,7 +136,9 @@ void Application::Render() {
   });
 
   window_->Render([this](gfx::IRenderer* renderer) {
+    Dimensions dims = renderer->GetWindowDimensions();
     renderer->ClearBackground({ 0, 0, 0, 0 });
+    renderer->DrawTextureAdvanced(block_texture, Rectangle{ 0, 0, dims.width, dims.height }, Rectangle{ 0, 0, dims.width, dims.height }, Point2{ 0, 0 }, Angle{ 0.0 }, Colour{ 0.5, 0.5, 0.5, 1.0 });
     renderer->DrawTexture(scene_texture);
     renderer->DrawTexture(rendered_texture);
     interface_->Render();

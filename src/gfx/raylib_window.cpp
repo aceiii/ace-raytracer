@@ -151,6 +151,18 @@ void gfx::RaylibWindow::SetLogLevel(const std::string &level) {
   }
 }
 
+Dimensions RaylibWindow::GetWindowDimensions() {
+  int width = raylib::GetScreenWidth();
+  int height = raylib::GetScreenHeight();
+  return Dimensions{ static_cast<double>(width), static_cast<double>(height) };
+}
+
+ResourceHandle RaylibWindow::LoadTexture(std::string_view filename) {
+  std::string path{filename};
+  raylib::Texture2D texture = raylib::LoadTexture(path.c_str());
+  return context_->Add(texture);
+}
+
 ResourceHandle RaylibWindow::CreateTexture(size_t width, size_t height) {
   raylib::Image imgBlank = raylib::GenImageColor(width, height, raylib::BLANK);
   raylib::Texture2D texture = raylib::LoadTextureFromImage(imgBlank);
@@ -189,10 +201,6 @@ void RaylibWindow::UpdateTexture(ResourceHandle texture_id, std::span<Pixel> pix
 }
 
 void RaylibWindow::DrawTexture(ResourceHandle texture_id) {
-  // auto res = context_->Get<raylib::Texture2D>(texture_id);
-  // assert(res != nullptr && "Invalid handle");
-  // raylib::DrawTexture(*res, 0, 0, raylib::WHITE);
-
   auto res = context_->GetResource(texture_id);
   if (std::holds_alternative<raylib::Texture2D>(res.resource)) {
     raylib::Texture2D& texture = std::get<raylib::Texture2D>(res.resource);
@@ -214,6 +222,48 @@ void RaylibWindow::DrawTexture(ResourceHandle texture_id) {
   } else {
     // std::unreachable();
   }
+}
+
+void RaylibWindow::DrawTextureAdvanced(ResourceHandle texture_id, Rectangle source, Rectangle dest, Point2 origin, Angle rotation, Colour tint) {
+  auto res = context_->GetResource(texture_id);
+  raylib::Texture2D* texture_ptr = nullptr;
+
+  if (std::holds_alternative<raylib::Texture2D>(res.resource)) {
+    texture_ptr = &std::get<raylib::Texture2D>(res.resource);
+  } else if (std::holds_alternative<raylib::RenderTexture2D>(res.resource)) {
+    raylib::RenderTexture2D& render_texture = std::get<raylib::RenderTexture2D>(res.resource);
+    texture_ptr = &render_texture.texture;
+  }
+
+  raylib::Rectangle raylib_src{
+    .x = static_cast<float>(source.x),
+    .y = static_cast<float>(source.y),
+    .width = static_cast<float>(source.width),
+    .height = static_cast<float>(source.height),
+  };
+
+  raylib::Rectangle raylib_dst{
+    .x = static_cast<float>(dest.x),
+    .y = static_cast<float>(dest.y),
+    .width = static_cast<float>(dest.width),
+    .height = static_cast<float>(dest.height),
+  };
+
+  raylib::Vector2 raylib_origin{
+    .x = static_cast<float>(origin.x),
+    .y = static_cast<float>(origin.y),
+  };
+
+  const Pixel px = tint.ToPixel();
+  raylib::Color raylib_tint{
+    .r = px.r,
+    .g = px.g,
+    .b = px.b,
+    .a = px.a,
+  };
+
+  raylib::SetTextureWrap(*texture_ptr, raylib::TEXTURE_WRAP_REPEAT);
+  raylib::DrawTexturePro(*texture_ptr, raylib_src, raylib_dst, raylib_origin, rotation.degrees, raylib_tint);
 }
 
 void RaylibWindow::ClearBackground(Colour colour) {
