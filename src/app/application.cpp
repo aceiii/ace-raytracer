@@ -138,7 +138,7 @@ void Application::Update(float dt) {
 
 void Application::Render() {
   window_->RenderToTexture(scene_texture, [this](gfx::IRenderer* renderer) {
-    renderer->ClearBackground(Colour{1.0f, 0.0f, 0.0f, 1.0f});
+    renderer->ClearBackground(Colour{0.0f, 0.0f, 0.0f, 1.0f});
     raylib::BeginMode3D(cam3d);
     raytracer_->GetWorld().Draw(DrawOptions{
       .enable_debug = enable_debug,

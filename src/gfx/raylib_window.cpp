@@ -202,26 +202,31 @@ void RaylibWindow::UpdateTexture(ResourceHandle texture_id, std::span<Pixel> pix
 
 void RaylibWindow::DrawTexture(ResourceHandle texture_id) {
   auto res = context_->GetResource(texture_id);
+
+  raylib::Texture2D* texture = nullptr;
+  bool flip_y = false;
+
   if (std::holds_alternative<raylib::Texture2D>(res.resource)) {
-    raylib::Texture2D& texture = std::get<raylib::Texture2D>(res.resource);
-    raylib::DrawTexture(texture, 0, 0, raylib::WHITE);
+    texture = &std::get<raylib::Texture2D>(res.resource);
   } else if (std::holds_alternative<raylib::RenderTexture2D>(res.resource)) {
     raylib::RenderTexture2D& render_target = std::get<raylib::RenderTexture2D>(res.resource);
-
-    auto screen_width = static_cast<float>(raylib::GetScreenWidth());
-    auto screen_height = static_cast<float>(raylib::GetScreenHeight());
-    auto texture_width = static_cast<float>(render_target.texture.width);
-    auto texture_height = static_cast<float>(render_target.texture.height);
-
-    raylib::Rectangle source{ 0.0f, 0.0f, texture_width, -texture_height };
-    raylib::Rectangle destination{ screen_width / 2.0f, screen_height / 2.0f, texture_width, texture_height };
-    raylib::Vector2 origin{ texture_width / 2.0f, texture_height / 2.0f };
-    float rotation = 0.0f;
-
-    raylib::DrawTexturePro(render_target.texture, source, destination, origin, rotation, raylib::WHITE);
+    texture = &render_target.texture;
+    flip_y = true;
   } else {
-    // std::unreachable();
+    std::unreachable();
   }
+
+  auto screen_width = static_cast<float>(raylib::GetScreenWidth());
+  auto screen_height = static_cast<float>(raylib::GetScreenHeight());
+  auto texture_width = static_cast<float>(texture->width);
+  auto texture_height = static_cast<float>(texture->height);
+
+  raylib::Rectangle source{ 0.0f, 0.0f, texture_width, flip_y ? -texture_height : texture_height };
+  raylib::Rectangle destination{ screen_width / 2.0f, screen_height / 2.0f, texture_width, texture_height };
+  raylib::Vector2 origin{ texture_width / 2.0f, texture_height / 2.0f };
+  float rotation = 0.0f;
+
+  raylib::DrawTexturePro(*texture, source, destination, origin, rotation, raylib::WHITE);
 }
 
 void RaylibWindow::DrawTextureAdvanced(ResourceHandle texture_id, Rectangle source, Rectangle dest, Point2 origin, Angle rotation, Colour tint) {
