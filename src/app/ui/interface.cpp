@@ -164,25 +164,6 @@ void Interface::Render() {
       //     // RestartRenderThreads();
       //   }
       // }
-
-      if (ImGui::Button("Log Trace")) {
-        spdlog::trace("Hello, world!");
-      }
-      if (ImGui::Button("Log Info")) {
-        spdlog::info("Hello, world!");
-      }
-      if (ImGui::Button("Log Debug")) {
-        spdlog::debug("Hello, world!");
-      }
-      if (ImGui::Button("Log Warn")) {
-        spdlog::warn("Hello, world!");
-      }
-      if (ImGui::Button("Log Error")) {
-        spdlog::error("Hello, world!");
-      }
-      if (ImGui::Button("Log Critical")) {
-        spdlog::critical("Hello, world!");
-      }
     }
     ImGui::End();
   }
