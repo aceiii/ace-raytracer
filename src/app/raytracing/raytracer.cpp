@@ -101,12 +101,12 @@ void Raytracer::StartRender() {
 }
 
 void Raytracer::StopRender() {
+  stopped_ = true;
   if (render_thread_.joinable()) {
     spdlog::info("Requesting render thread stop");
     render_thread_.request_stop();
     render_thread_.join();
   }
-  stopped_ = true;
 }
 
 bool Raytracer::IsRendering() const {
@@ -126,7 +126,7 @@ void Raytracer::Render(const Hittable& world, Bitmap& out_bmp, std::stop_token p
 
   Timer time;
 
-  spdlog::info("IsRendering scene...");
+  spdlog::info("Rendering scene...");
 
   stopped_ = false;
   done_ = false;
@@ -164,9 +164,6 @@ void Raytracer::Render(const Hittable& world, Bitmap& out_bmp, std::stop_token p
               return;
             }
 
-            // Ray r = camera_->GetRay(x, y);
-            // col += camera_->RayColour(r, max_depth, world);
-
             col += camera_->TraceRay(x, y, max_depth, world);
           }
 
@@ -197,7 +194,7 @@ void Raytracer::Render(const Hittable& world, Bitmap& out_bmp, std::stop_token p
 
   done_ = true;
   auto diff = time.Duration<Timer::milliseconds>();
-  spdlog::info("IsRendering completed in {}", format(fg(color::aqua), "{:.2f}ms", diff));
+  spdlog::info("Rendering completed in {}", format(fg(color::aqua), "{:.2f}ms", diff));
 }
 
 HittableList& Raytracer::GetWorld() const {
