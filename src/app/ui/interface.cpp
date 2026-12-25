@@ -29,7 +29,9 @@ static void LoadTheme() {
   std::get<1>(kThemeItems[theme_index])();
 }
 
-bool Interface::Initialize() {
+bool Interface::Initialize(InterfaceConfig config) {
+  config_ = config;
+
   auto logger = spdlog::default_logger();
   auto sink = std::make_shared<AppLogSink>(app_log_);
   logger->sinks().push_back(sink);
@@ -68,12 +70,12 @@ void Interface::Render() {
     if (ImGui::BeginMenuBar()) {
       std::string_view status_text = "Idle";
       std::string_view button_text = "Render";
-      // if (camera_->IsRendering() && !camera_->IsComplete()) {
-      //     status_text = "IsRendering...";
-      //     button_text = "Cancel IsRendering";
-      // } else if (camera_->IsComplete()) {
-      //     status_text = "Done";
-      // }
+      if (config_.raytracer->IsRendering() && !config_.raytracer->IsComplete()) {
+          status_text = "IsRendering...";
+          button_text = "Cancel IsRendering";
+      } else if (config_.raytracer->IsComplete()) {
+          status_text = "Done";
+      }
 
       ImGui::Text("%s", status_text.data());
 
@@ -151,19 +153,22 @@ void Interface::Render() {
 
   if (show_render_options) {
     if (ImGui::Begin("Render Options", &show_render_options)) {
-      // ImGui::DragInt("Samples", &samples, 1.0f, 1, 1000, "%d", ImGuiSliderFlags_AlwaysClamp);
-      // ImGui::DragInt("Max Depth", &max_depth, 1.0f, 1, 100, "%d", ImGuiSliderFlags_AlwaysClamp);
-      // ImGui::NewLine();
+      if (ImGui::DragInt("Samples", &config_.raytracer->num_samples, 1.0f, 1, 1000, "%d", ImGuiSliderFlags_AlwaysClamp)) {
 
-      // if (camera_->IsRendering() && !camera_->IsComplete()) {
-      //   if (ImGui::Button("Cancel Render", ImVec2(-FLT_MIN, 0.0f))) {
-      //     // StopRenderThreads();
-      //   }
-      // } else {
-      //   if (ImGui::Button("Render", ImVec2(-FLT_MIN, 0.0f))) {
-      //     // RestartRenderThreads();
-      //   }
-      // }
+      }
+      ImGui::DragInt("Max Depth", &config_.raytracer->max_depth, 1.0f, 1, 100, "%d", ImGuiSliderFlags_AlwaysClamp);
+      ImGui::NewLine();
+
+      if (config_.raytracer->IsRendering() && !config_.raytracer->IsComplete()) {
+        if (ImGui::Button("Cancel Render", ImVec2(-FLT_MIN, 0.0f))) {
+          config_.raytracer->StopRender();
+        }
+      } else {
+        if (ImGui::Button("Render", ImVec2(-FLT_MIN, 0.0f))) {
+          config_.raytracer->ClearBitmap();
+          config_.raytracer->StartRender();
+        }
+      }
     }
     ImGui::End();
   }

@@ -70,19 +70,30 @@ int Application::Run(args::Config config) {
 }
 
 bool Application::Initialize() {
+  const int width = 800;
+  const int height = 600;
+
   spdlog::info("Initializing application");
+
+  raytracer_ = std::make_unique<Raytracer>();
+  if (!raytracer_->Initialize(RaytracerConfig{
+    .screen_width = width,
+    .screen_height = height,
+    .num_threads = config_.num_threads,
+  })) {
+    return false;
+  }
 
   interface_ = std::make_unique<Interface>();
   interface_->on_quit = [this](){
     quit_ = true;
   };
 
-  if (!interface_->Initialize()) {
+  if (!interface_->Initialize(InterfaceConfig{
+    .raytracer = raytracer_.get(),
+  })) {
     return false;
   }
-
-  const int width = 800;
-  const int height = 600;
 
   window_ = std::make_unique<gfx::RaylibWindow>();
   window_->SetLogLevel(config_.log_level);
@@ -112,24 +123,24 @@ bool Application::Initialize() {
 void Application::Update(float dt) {
   if (raylib::IsKeyPressed(raylib::KEY_SPACE)) {
     show_panel = !show_panel;
-    enable_move = !show_panel && !camera_->IsRendering();
+    enable_move = !show_panel && !raytracer_->IsRendering();
     if (enable_move) {
-      bmp_->Clear();
+      raytracer_->ClearBitmap();
     }
   }
 
-  if (!camera_->IsRendering() && enable_move) {
+  if (!raytracer_->IsRendering() && enable_move) {
     // raylib::UpdateCamera(&cam3d, raylib::CAMERA_THIRD_PERSON);
   }
 
-  window_->UpdateTexture(rendered_texture, bmp_->Pixels());
+  window_->UpdateTexture(rendered_texture, raytracer_->GetBitmap().Pixels());
 }
 
 void Application::Render() {
   window_->RenderToTexture(scene_texture, [this](gfx::IRenderer* renderer) {
     renderer->ClearBackground(Colour{1.0f, 0.0f, 0.0f, 1.0f});
     raylib::BeginMode3D(cam3d);
-    world_->Draw(DrawOptions{
+    raytracer_->GetWorld().Draw(DrawOptions{
       .enable_debug = enable_debug,
     });
     raylib::EndMode3D();
@@ -145,90 +156,18 @@ void Application::Render() {
   });
 }
 
-void Application::StopRenderThreads() {
-  camera_->Cancel();
-
-  if (render_thread_.joinable()) {
-    spdlog::info("Requesting render thread stop");
-    render_thread_.request_stop();
-    render_thread_.join();
-  }
-}
-
-void Application::RestartRenderThreads() {
-  bmp_->Clear();
-  camera_->Cancel();
-
-  if (render_thread_.joinable()) {
-    spdlog::info("Requesting render thread stop");
-    render_thread_.request_stop();
-    render_thread_.join();
-  }
-
-  render_thread_ = std::jthread([this](std::stop_token stop) {
-    camera_->lookat = Point3::FromVec3(utils::FromVector3(cam3d.target));
-    camera_->lookfrom = Point3::FromVec3(utils::FromVector3(cam3d.position));
-    camera_->vup = utils::FromVector3(cam3d.up);
-    camera_->vfov = cam3d.fovy;
-    camera_->samples_per_pixel = samples;
-    camera_->max_depth = max_depth;
-    camera_->Initialize();
-
-    spdlog::debug("Render with samples={}, max_depth={}", camera_->samples_per_pixel, camera_->max_depth);
-
-    spdlog::info("Render started on thread: {}", std::this_thread::get_id());
-    camera_->Render(*world_, *bmp_, stop);
-
-    spdlog::info("Thread finished: {}", std::this_thread::get_id());
-  });
-}
-
 void Application::LoadScene() {
-  if (bmp_) {
-    bmp_->Clear();
-  }
-
-  if (camera_) {
-    camera_->Cancel();
-  }
-
   if (auto available_scene = scenes::GetSceneByIndex(active_scene_idx)) {
     spdlog::info("Loading scene '{}'", available_scene->name);
 
     SceneInfo scene = available_scene->build();
-    world_ = std::make_unique<HittableList>(std::make_shared<BvhNode>(scene.world));
-
-    camera_ = std::make_unique<Camera>();
-    camera_->aspect_ratio = 16.0 / 9.0;
-    camera_->image_width = 1024;
-    camera_->samples_per_pixel = 20;
-    camera_->max_depth = 5;
-    camera_->vfov = scene.vfov;
-    camera_->lookfrom = scene.lookfrom;
-    camera_->lookat = scene.lookat;
-    camera_->vup = scene.vup;
-    camera_->defocus_angle = scene.defocus_angle;
-    camera_->focus_dist = scene.focus_dist;
-    camera_->background = scene.background;
-    camera_->Initialize();
-
-    Dimensions dims = camera_->GetImageDimensions();
-    bmp_ = std::make_unique<Bitmap>(dims.width, dims.height);
-
-    cam3d.fovy = camera_->vfov;
-    cam3d.position = utils::ToVector3(camera_->lookfrom.ToVec3());
-    cam3d.target = utils::ToVector3(camera_->lookat.ToVec3());
-    cam3d.up = utils::ToVector3(camera_->vup);
-    cam3d.projection = raylib::CAMERA_PERSPECTIVE;
-
-    samples = camera_->samples_per_pixel;
-    max_depth = camera_->max_depth;
+    raytracer_->LoadScene(scene);
   }
 }
 
 void Application::Cleanup() {
   spdlog::info("Application cleanup...");
-  StopRenderThreads();
+  raytracer_->Cleanup();
   interface_->Cleanup();
   window_->Cleanup();
 }

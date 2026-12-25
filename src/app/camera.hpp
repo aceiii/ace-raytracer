@@ -7,9 +7,6 @@
 #include "core/dimensions.hpp"
 #include "core/vec3.hpp"
 
-#include <atomic>
-#include <thread>
-
 
 struct Chunk {
   int x1;
@@ -35,11 +32,9 @@ public:
   double focus_dist = 10; // distance from Camera lookfrom to perfect focus
 
   void Initialize();
-  void Render(const Hittable& world, Bitmap& out_bmp, std::stop_token stop);
-  void Cancel();
-  bool IsRendering() const;
-  bool IsComplete() const;
   Dimensions GetImageDimensions() const;
+
+  Colour TraceRay(int x, int y, int depth, const Hittable& world) const;
 
 private:
   Colour RayColour(const Ray& r, int depth, const Hittable& world) const;
@@ -55,8 +50,4 @@ private:
   Vec3    u_, v_, w_; // Camera frame basis vectors
   Vec3    defocus_disk_u_;
   Vec3    defocus_disk_v_;
-
-  std::atomic<bool> stopped_ = true;
-  std::atomic<bool> done_ = false;
-
 };
